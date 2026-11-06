@@ -8,6 +8,13 @@ public class WeaponController : MonoBehaviour
     [Header("Weapon Settings")]
     [SerializeField] private float weaponRange = 100f;
 
+    [Header("Fire Mode")]
+    [SerializeField] private float roundsPerMinute = 600f;
+    [SerializeField] private bool automaticFire = false;
+
+    private float nextShotTime = 0f;
+
+
     [Header("Ammunition")]
     [SerializeField] private int magazineSize = 30;
     [SerializeField] private int reserveAmmo = 90;
@@ -31,10 +38,27 @@ public class WeaponController : MonoBehaviour
         if (Cursor.lockState != CursorLockMode.Locked)
             return;
 
-        // Shooting
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+
+        // Switch firing mode using B
+        if (keyboard != null && keyboard.bKey.wasPressedThisFrame)
         {
-            Shoot();
+            automaticFire = !automaticFire;
+
+            Debug.Log("Fire mode: " +
+                (automaticFire ? "Automatic" : "Semi-Automatic"));
+        }
+
+        // Shooting
+        if (mouse != null)
+        {
+            bool wantsToFire = automaticFire
+                ? mouse.leftButton.isPressed
+                : mouse.leftButton.wasPressedThisFrame;
+
+            if (wantsToFire)
+            {
+                Shoot();
+            }
         }
 
         // Reloading
@@ -49,14 +73,23 @@ public class WeaponController : MonoBehaviour
         if (isReloading)
             return;
 
+        // Prevent firing faster than the weapon allows
+        if (Time.time < nextShotTime)
+            return;
+
         if (currentAmmo <= 0)
         {
             Debug.Log("Magazine empty! Press R to reload.");
             return;
         }
 
+
+        // Calculate when the next shot is allowed
+        nextShotTime = Time.time + (60f / roundsPerMinute);
+
         // Use one bullet
         currentAmmo--;
+
 
         Debug.Log("Ammo: " + currentAmmo + "/" + reserveAmmo);
 
