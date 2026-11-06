@@ -12,6 +12,7 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private float verticalRecoil = 1.2f;
 
     private PlayerLook playerLook;
+    [SerializeField] private WeaponRecoil weaponRecoil;
 
 
     [Header("Fire Mode")]
@@ -126,6 +127,11 @@ public class WeaponController : MonoBehaviour
             playerLook.ApplyRecoil(verticalRecoil);
         }
 
+        // Animate the rifle's visual recoil
+        if (weaponRecoil != null)
+        {
+            weaponRecoil.PlayRecoil();
+        }
     }
 
     void StartReload()
