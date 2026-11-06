@@ -1,12 +1,21 @@
 
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Movement")]
     [SerializeField] private float moveSpeed = 3.5f;
+    [SerializeField] private float crouchSpeed = 1.8f;
     [SerializeField] private float gravity = -9.81f;
+
+    [Header("Crouching")]
+    [SerializeField] private Transform playerCamera;
+    [SerializeField] private float standingHeight = 1.8f;
+    [SerializeField] private float crouchingHeight = 1.1f;
+    [SerializeField] private float crouchSmoothness = 4f;
 
     private CharacterController controller;
     private float verticalVelocity;
@@ -23,6 +32,7 @@ public class PlayerMovement : MonoBehaviour
         if (keyboard == null)
             return;
 
+        // Movement input
         float horizontal = 0f;
         float vertical = 0f;
 
@@ -37,6 +47,40 @@ public class PlayerMovement : MonoBehaviour
 
         direction = Vector3.ClampMagnitude(direction, 1f);
 
+        // Crouching
+        bool isCrouching = keyboard.leftCtrlKey.isPressed;
+
+        float targetHeight = isCrouching
+            ? crouchingHeight
+            : standingHeight;
+
+        controller.height = Mathf.MoveTowards(
+            controller.height,
+            targetHeight,
+            crouchSmoothness * Time.deltaTime
+        );
+
+        controller.center = new Vector3(
+            0f, controller.height / 2f, 0f
+        );
+
+        // Lower or raise the camera
+        if (playerCamera != null)
+        {
+            Vector3 cameraPosition = playerCamera.localPosition;
+
+            float targetCameraHeight = isCrouching ? 1.0f : 1.6f;
+
+            cameraPosition.y = Mathf.MoveTowards(
+                cameraPosition.y,
+                targetCameraHeight,
+                crouchSmoothness * Time.deltaTime
+            );
+
+            playerCamera.localPosition = cameraPosition;
+        }
+
+        // Gravity
         if (controller.isGrounded && verticalVelocity < 0f)
         {
             verticalVelocity = -2f;
@@ -44,10 +88,13 @@ public class PlayerMovement : MonoBehaviour
 
         verticalVelocity += gravity * Time.deltaTime;
 
-        Vector3 movement = direction * moveSpeed;
+        float currentSpeed = isCrouching
+            ? crouchSpeed
+            : moveSpeed;
+
+        Vector3 movement = direction * currentSpeed;
         movement.y = verticalVelocity;
 
         controller.Move(movement * Time.deltaTime);
     }
 }
-
