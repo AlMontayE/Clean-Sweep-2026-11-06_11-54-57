@@ -8,6 +8,12 @@ public class WeaponController : MonoBehaviour
     [Header("Weapon Settings")]
     [SerializeField] private float weaponRange = 100f;
 
+    [Header("Recoil")]
+    [SerializeField] private float verticalRecoil = 1.2f;
+
+    private PlayerLook playerLook;
+
+
     [Header("Fire Mode")]
     [SerializeField] private float roundsPerMinute = 600f;
     [SerializeField] private bool automaticFire = false;
@@ -28,6 +34,7 @@ public class WeaponController : MonoBehaviour
     {
         playerCamera = GetComponent<Camera>();
         currentAmmo = magazineSize;
+        playerLook = GetComponent<PlayerLook>();
     }
 
     void Update()
@@ -112,6 +119,13 @@ public class WeaponController : MonoBehaviour
         {
             Debug.Log("Shot missed!");
         }
+
+        // Apply recoil after firing
+        if (playerLook != null)
+        {
+            playerLook.ApplyRecoil(verticalRecoil);
+        }
+
     }
 
     void StartReload()

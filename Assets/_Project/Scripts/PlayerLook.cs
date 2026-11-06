@@ -9,6 +9,14 @@ public class PlayerLook : MonoBehaviour
 
     private float verticalRotation = 0f;
 
+    [Header("Recoil")]
+    [SerializeField] private float recoilRecoverySpeed = 7f;
+    [SerializeField, Range(0f, 1f)]
+    private float recoilRecoveryAmount = 0.65f;
+
+    private float pendingRecovery = 0f;
+
+
     void Update()
     {
         Mouse mouse = Mouse.current;
@@ -42,8 +50,25 @@ public class PlayerLook : MonoBehaviour
         float mouseY = mouseDelta.y * mouseSensitivity;
 
         // Rotate camera vertically
+
         verticalRotation -= mouseY;
-        verticalRotation = Mathf.Clamp(verticalRotation, -85f, 85f);
+
+        // Gradually recover some recoil
+        if (pendingRecovery > 0f)
+        {
+            float recovery = Mathf.Min(
+                pendingRecovery,
+                recoilRecoverySpeed * Time.deltaTime
+            );
+
+            verticalRotation += recovery;
+            pendingRecovery -= recovery;
+        }
+
+        verticalRotation = Mathf.Clamp(
+            verticalRotation, -85f, 85f
+        );
+
 
         transform.localRotation = Quaternion.Euler(
             verticalRotation, 0f, 0f
@@ -52,5 +77,21 @@ public class PlayerLook : MonoBehaviour
         // Rotate player horizontally
         playerBody.Rotate(Vector3.up * mouseX);
     }
+    public void ApplyRecoil(float recoilStrength)
+    {
+        float previousRotation = verticalRotation;
+
+        // Kick the camera upward
+        verticalRotation = Mathf.Clamp(
+            verticalRotation - recoilStrength,
+            -85f,
+            85f
+        );
+
+        // Store part of the recoil for gradual recovery
+        float actualKick = previousRotation - verticalRotation;
+        pendingRecovery += actualKick * recoilRecoveryAmount;
+    }
+
 }
 
