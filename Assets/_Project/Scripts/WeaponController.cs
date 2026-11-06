@@ -1,50 +1,73 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class WeaponController : MonoBehaviour
 {
     [Header("Weapon Settings")]
     [SerializeField] private float weaponRange = 100f;
 
+    [Header("Ammunition")]
+    [SerializeField] private int magazineSize = 30;
+    [SerializeField] private int reserveAmmo = 90;
+    [SerializeField] private float reloadTime = 2f;
+
+    private int currentAmmo;
+    private bool isReloading = false;
     private Camera playerCamera;
 
     void Start()
     {
         playerCamera = GetComponent<Camera>();
+        currentAmmo = magazineSize;
     }
 
     void Update()
     {
         Mouse mouse = Mouse.current;
-
-        if (mouse == null)
-            return;
+        Keyboard keyboard = Keyboard.current;
 
         if (Cursor.lockState != CursorLockMode.Locked)
             return;
 
-        // Fire when left mouse button is clicked
-        if (mouse.leftButton.wasPressedThisFrame)
+        // Shooting
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
             Shoot();
+        }
+
+        // Reloading
+        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        {
+            StartReload();
         }
     }
 
     void Shoot()
     {
-        // Create a ray through the center of the screen
+        if (isReloading)
+            return;
+
+        if (currentAmmo <= 0)
+        {
+            Debug.Log("Magazine empty! Press R to reload.");
+            return;
+        }
+
+        // Use one bullet
+        currentAmmo--;
+
+        Debug.Log("Ammo: " + currentAmmo + "/" + reserveAmmo);
+
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
-
-        // Check whether the ray hits an object
 
         if (Physics.Raycast(ray, out RaycastHit hit, weaponRange))
         {
             Debug.Log("Shot hit: " + hit.collider.gameObject.name);
 
-            // Check whether the object is a shooting target
             TargetDummy target = hit.collider.GetComponent<TargetDummy>();
 
             if (target != null)
@@ -52,6 +75,39 @@ public class WeaponController : MonoBehaviour
                 target.TakeHit();
             }
         }
+        else
+        {
+            Debug.Log("Shot missed!");
+        }
+    }
 
+    void StartReload()
+    {
+        // Prevent unnecessary or repeated reloads
+        if (isReloading || currentAmmo == magazineSize || reserveAmmo <= 0)
+            return;
+
+        StartCoroutine(Reload());
+    }
+
+    IEnumerator Reload()
+    {
+        isReloading = true;
+
+        Debug.Log("Reloading...");
+
+        // Wait for the reload to finish
+        yield return new WaitForSeconds(reloadTime);
+
+        int ammoNeeded = magazineSize - currentAmmo;
+        int ammoToLoad = Mathf.Min(ammoNeeded, reserveAmmo);
+
+        currentAmmo += ammoToLoad;
+        reserveAmmo -= ammoToLoad;
+
+        isReloading = false;
+
+        Debug.Log("Reload complete! Ammo: " +
+                  currentAmmo + "/" + reserveAmmo);
     }
 }
