@@ -109,12 +109,15 @@ public class WeaponController : MonoBehaviour
         {
             Debug.Log("Shot hit: " + hit.collider.gameObject.name);
 
-            TargetDummy target = hit.collider.GetComponent<TargetDummy>();
 
-            if (target != null)
+            // Check if we hit an enemy
+            EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
+
+            if (enemy != null)
             {
-                target.TakeHit();
+                enemy.TakeDamage(1);
             }
+
         }
         else
         {
