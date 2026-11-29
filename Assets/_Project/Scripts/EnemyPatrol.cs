@@ -19,6 +19,7 @@ public class EnemyPatrol : MonoBehaviour
     private NavMeshAgent agent;
     private EnemyVision vision;
     private EnemyHearing hearing;
+    private EnemyDoorInteraction doorInteraction;
 
     private int currentPoint = 0;
     private float waitTimer;
@@ -28,12 +29,14 @@ public class EnemyPatrol : MonoBehaviour
     private bool investigationWaiting;
     private float investigationTimer;
     private Vector3 lastSoundPosition;
+    
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         vision = GetComponent<EnemyVision>();
         hearing = GetComponent<EnemyHearing>();
+        doorInteraction = GetComponent<EnemyDoorInteraction>();
 
         agent.updatePosition = true;
         agent.updateRotation = false;
@@ -71,6 +74,14 @@ public class EnemyPatrol : MonoBehaviour
             agent.isStopped = true;
             return;
         }
+
+
+        // Stop and open doors before continuing navigation
+        if (doorInteraction != null && doorInteraction.HandleDoor())
+        {
+            return;
+        }
+
 
         // Check for a new gunshot
         if (hearing.HasSoundToInvestigate)

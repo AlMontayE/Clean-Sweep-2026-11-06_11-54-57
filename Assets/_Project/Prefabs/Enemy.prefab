@@ -126,6 +126,7 @@ GameObject:
   - component: {fileID: 4812032064371462185}
   - component: {fileID: 5291927043130740707}
   - component: {fileID: 9150854612718699156}
+  - component: {fileID: 8846923860583055648}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -246,6 +247,8 @@ MonoBehaviour:
   patrolPoints: []
   waitTime: 1
   rotationSpeed: 180
+  turnBeforeMoveAngle: 8
+  investigationWaitTime: 3
 --- !u!114 &9150854612718699156
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -261,6 +264,21 @@ MonoBehaviour:
   hearingMultiplier: 1
   heardGunshot: 0
   lastHeardPosition: {x: 0, y: 0, z: 0}
+--- !u!114 &8846923860583055648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7727174473320271842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37237a84281981248b3783d4a9ac356a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  detectionDistance: 1.5
+  detectionRadius: 0.15
+  detectionHeight: 1
 --- !u!1 &8219305174874339978
 GameObject:
   m_ObjectHideFlags: 0

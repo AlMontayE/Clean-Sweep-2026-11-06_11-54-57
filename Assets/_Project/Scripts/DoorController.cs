@@ -24,6 +24,10 @@ public class DoorController : MonoBehaviour
     private float targetAngle = 0f;
     private float openingSign = -1f;
 
+    public bool IsPassableForAI =>
+        Mathf.Abs(currentAngle) >= 80f;
+
+
     void Awake()
     {
         closedRotation = transform.localRotation;
