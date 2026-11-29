@@ -356,6 +356,7 @@ GameObject:
   - component: {fileID: 8915752301087532699}
   - component: {fileID: 7767354919930866420}
   - component: {fileID: 6928978557509790145}
+  - component: {fileID: 1248113835033218279}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -437,6 +438,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   currentHealth: 0
+--- !u!114 &1248113835033218279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4071742894576234168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95e3244f4114b7469b0325877b33fef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4576411165401167037
 GameObject:
   m_ObjectHideFlags: 0
@@ -537,6 +550,7 @@ GameObject:
   - component: {fileID: 5111410138899711826}
   - component: {fileID: 1602842876697080892}
   - component: {fileID: 1520648380153868355}
+  - component: {fileID: 8211838808737241609}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -699,6 +713,19 @@ MonoBehaviour:
   magazineSize: 30
   reserveAmmo: 90
   reloadTime: 2
+--- !u!114 &8211838808737241609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5064633112507800523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dc58cdd60a08fe46ab5aa41280e2a29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactionDistance: 2.5
 --- !u!1 &5994131909028400780
 GameObject:
   m_ObjectHideFlags: 0
