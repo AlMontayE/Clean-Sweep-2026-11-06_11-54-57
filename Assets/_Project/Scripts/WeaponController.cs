@@ -114,12 +114,26 @@ public class WeaponController : MonoBehaviour
 
 
             // Check if we hit an enemy
-            EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
+
+            EnemyHealth enemy =
+                hit.collider.GetComponentInParent<EnemyHealth>();
 
             if (enemy != null)
             {
-                enemy.TakeDamage(1);
+                DamageHitbox hitbox =
+                    hit.collider.GetComponent<DamageHitbox>();
+
+                if (hitbox != null)
+                {
+                    enemy.TakeDamage(hitbox.Damage);
+
+                    Debug.Log(
+                        $"Hit: {hitbox.gameObject.name} " +
+                        $"for {hitbox.Damage} damage"
+                    );
+                }
             }
+
 
         }
         else

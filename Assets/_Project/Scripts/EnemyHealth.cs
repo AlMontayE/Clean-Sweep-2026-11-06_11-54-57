@@ -1,12 +1,15 @@
-
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
-    [Header("Enemy Health")]
-    [SerializeField] private int maxHealth = 1;
+    [Header("Health Settings")]
+    [SerializeField] private int maxHealth = 100;
 
     private int currentHealth;
+    private bool isDead;
+
+    public int CurrentHealth => currentHealth;
+    public bool IsDead => isDead;
 
     void Awake()
     {
@@ -15,12 +18,18 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (damage <= 0 || currentHealth <= 0)
+        if (isDead || damage <= 0)
             return;
 
-        currentHealth = Mathf.Max(0, currentHealth - damage);
+        currentHealth = Mathf.Max(
+            currentHealth - damage,
+            0
+        );
 
-        Debug.Log("Enemy health: " + currentHealth);
+        Debug.Log(
+            $"{gameObject.name} took {damage} damage. " +
+            $"Health: {currentHealth}/{maxHealth}"
+        );
 
         if (currentHealth <= 0)
         {
@@ -30,7 +39,12 @@ public class EnemyHealth : MonoBehaviour
 
     private void Die()
     {
-        Debug.Log("Enemy eliminated!");
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        Debug.Log($"{gameObject.name} eliminated!");
 
         Destroy(gameObject);
     }
