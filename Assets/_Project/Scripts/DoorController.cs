@@ -10,28 +10,28 @@ public class DoorController : MonoBehaviour
 
     [Header("Interaction Colliders")]
     [SerializeField] private Collider handleCollider;
+    [SerializeField] private Collider backHandleCollider;
     [SerializeField] private Collider panelCollider;
-
 
     [Header("Body Pushing")]
     [SerializeField] private float pushSpeed = 45f;
     [SerializeField] private float minimumPushAngle = 5f;
 
-
-
     private Quaternion closedRotation;
+    private Vector3 closedForward;
+
     private float currentAngle = 0f;
     private float targetAngle = 0f;
+    private float openingSign = -1f;
 
-    void Start()
+    void Awake()
     {
-        // Remember the door's original rotation
         closedRotation = transform.localRotation;
+        closedForward = transform.forward;
     }
 
     void Update()
     {
-        // Smoothly rotate toward the desired angle
         currentAngle = Mathf.MoveTowards(
             currentAngle,
             targetAngle,
@@ -39,59 +39,34 @@ public class DoorController : MonoBehaviour
         );
 
         transform.localRotation =
-            closedRotation * Quaternion.Euler(
-                0f, currentAngle, 0f
-            );
+            closedRotation *
+            Quaternion.Euler(0f, currentAngle, 0f);
     }
 
-
-    public void OpenSlightly()
+    // Determine which side of the door the actor is on
+    private void ChooseOpeningSide(Vector3 actorPosition)
     {
-        targetAngle = -partialOpenAngle;
-    }
+        Vector3 direction = actorPosition - transform.position;
 
+        float side = Vector3.Dot(direction, closedForward);
 
-    public void OpenFully()
-    {
-        targetAngle = -fullOpenAngle;
-    }
-
-    public void CloseDoor()
-    {
-        targetAngle = 0f;
-    }
-
-    // Temporary Inspector testing methods
-    [ContextMenu("Test: Open Slightly")]
-    private void TestPartialOpen()
-    {
-        if (Application.isPlaying)
-            OpenSlightly();
-    }
-
-    [ContextMenu("Test: Open Fully")]
-    private void TestFullOpen()
-    {
-        if (Application.isPlaying)
-            OpenFully();
-    }
-
-    [ContextMenu("Test: Close")]
-    private void TestClose()
-    {
-        if (Application.isPlaying)
-            CloseDoor();
-    }
-
-
-
-    public void Interact(Collider hitCollider)
-    {
-        if (hitCollider == handleCollider)
+        if (Mathf.Abs(side) > 0.05f)
         {
-            // Handle: crack open or close
+            openingSign = side > 0f ? 1f : -1f;
+        }
+    }
+
+    public void Interact(Collider hitCollider, Vector3 actorPosition)
+    {
+        bool isHandle =
+            hitCollider == handleCollider ||
+            hitCollider == backHandleCollider;
+
+        if (isHandle)
+        {
             if (Mathf.Abs(targetAngle) < 0.5f)
             {
+                ChooseOpeningSide(actorPosition);
                 OpenSlightly();
             }
             else
@@ -101,35 +76,63 @@ public class DoorController : MonoBehaviour
         }
         else if (hitCollider == panelCollider)
         {
-            // Panel: fully open or close
-            if (Mathf.Abs(targetAngle + fullOpenAngle) < 0.5f)
+            if (Mathf.Abs(targetAngle) >= fullOpenAngle - 0.5f)
             {
                 CloseDoor();
             }
             else
             {
+                // Choose the direction if currently closed
+                if (Mathf.Abs(targetAngle) < 0.5f)
+                    ChooseOpeningSide(actorPosition);
+
                 OpenFully();
             }
         }
     }
 
+    public void OpenSlightly()
+    {
+        targetAngle = openingSign * partialOpenAngle;
+    }
+
+    public void OpenFully()
+    {
+        targetAngle = openingSign * fullOpenAngle;
+    }
+
+    // We'll use this when enemies open doors
+    public void OpenForActor(Vector3 actorPosition)
+    {
+        if (Mathf.Abs(targetAngle) < 0.5f)
+            ChooseOpeningSide(actorPosition);
+
+        OpenFully();
+    }
+
+    public void CloseDoor()
+    {
+        targetAngle = 0f;
+    }
 
     public void PushDoor(Vector3 moveDirection, Collider hitCollider)
     {
-        // Only the door panel or handle can be pushed
-        if (hitCollider != panelCollider &&
-            hitCollider != handleCollider)
+        bool isDoorCollider =
+            hitCollider == panelCollider ||
+            hitCollider == handleCollider ||
+            hitCollider == backHandleCollider;
+
+        if (!isDoorCollider)
             return;
 
-        // Door must be unlatched first
-        if (targetAngle > -partialOpenAngle + 0.5f)
+        // Door must be unlatched
+        if (Mathf.Abs(targetAngle) < partialOpenAngle - 0.5f)
             return;
 
-        // Wait until the door has opened enough
-        if (currentAngle > -minimumPushAngle)
+        // Wait for the initial opening
+        if (Mathf.Abs(currentAngle) < minimumPushAngle)
             return;
 
-        // Ignore vertical movement
         Vector3 pushDirection = moveDirection;
         pushDirection.y = 0f;
 
@@ -138,24 +141,25 @@ public class DoorController : MonoBehaviour
 
         pushDirection.Normalize();
 
-        // For this doorway, the door opens toward local +Z.
-        // Only pushing in that direction should open it.
+        // Push away from the side that opened the door
+        Vector3 openingDirection = -openingSign * closedForward;
+
         float pushAmount = Vector3.Dot(
             pushDirection,
-            transform.forward
+            openingDirection
         );
 
         if (pushAmount < 0.35f)
             return;
 
-        // Increase the opening angle gradually
-        targetAngle = Mathf.Max(
-            -fullOpenAngle,
-            targetAngle - pushSpeed * pushAmount * Time.deltaTime
+        float newAngle = Mathf.Min(
+            fullOpenAngle,
+            Mathf.Abs(targetAngle) +
+            pushSpeed * pushAmount * Time.deltaTime
         );
+
+        targetAngle = openingSign * newAngle;
     }
-
-
-
 }
+
 

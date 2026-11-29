@@ -51,7 +51,7 @@ public class PlayerInteraction : MonoBehaviour
 
             if (door != null)
             {
-                door.Interact(hit.collider);
+                door.Interact(hit.collider, transform.position);
             }
         }
     }
