@@ -3,6 +3,7 @@ using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(EnemyVision))]
+[RequireComponent(typeof(EnemyHearing))]
 public class EnemyPatrol : MonoBehaviour
 {
     [Header("Patrol Settings")]
@@ -10,17 +11,27 @@ public class EnemyPatrol : MonoBehaviour
     [SerializeField] private float waitTime = 1f;
     [SerializeField] private float rotationSpeed = 180f;
 
+    [Header("Investigation Settings")]
+    [SerializeField] private float investigationWaitTime = 3f;
+
     private NavMeshAgent agent;
     private EnemyVision vision;
+    private EnemyHearing hearing;
 
     private int currentPoint = 0;
     private float waitTimer;
     private bool isWaiting;
 
+    private bool isInvestigating;
+    private bool investigationWaiting;
+    private float investigationTimer;
+    private Vector3 lastSoundPosition;
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         vision = GetComponent<EnemyVision>();
+        hearing = GetComponent<EnemyHearing>();
 
         agent.updatePosition = true;
         agent.updateRotation = false;
@@ -50,14 +61,107 @@ public class EnemyPatrol : MonoBehaviour
         if (!agent.isOnNavMesh)
             return;
 
-        // Stop moving while the player is visible
+        // Combat takes priority over movement
         if (vision.HasLineOfSight)
         {
             agent.isStopped = true;
             return;
         }
 
-        // Wait briefly at each patrol point
+        // Check for a new gunshot
+        if (hearing.HasSoundToInvestigate)
+        {
+            if (!isInvestigating ||
+                Vector3.Distance(
+                    lastSoundPosition,
+                    hearing.InvestigationPosition) > 0.5f)
+            {
+                StartInvestigation();
+            }
+        }
+
+        if (isInvestigating)
+        {
+            UpdateInvestigation();
+            return;
+        }
+
+        UpdatePatrol();
+    }
+
+    void StartInvestigation()
+    {
+        lastSoundPosition = hearing.InvestigationPosition;
+
+        // Find a walkable position near the gunshot
+        if (!NavMesh.SamplePosition(
+            lastSoundPosition,
+            out NavMeshHit navHit,
+            3.5f,
+            NavMesh.AllAreas))
+        {
+            hearing.ClearInvestigation();
+            return;
+        }
+
+        agent.isStopped = false;
+
+        if (!agent.SetDestination(navHit.position))
+        {
+            hearing.ClearInvestigation();
+            return;
+        }
+
+        isInvestigating = true;
+        investigationWaiting = false;
+        isWaiting = false;
+    }
+
+    void UpdateInvestigation()
+    {
+        // Search briefly after reaching the location
+        if (investigationWaiting)
+        {
+            investigationTimer -= Time.deltaTime;
+
+            if (investigationTimer <= 0f)
+            {
+                FinishInvestigation();
+            }
+
+            return;
+        }
+
+        agent.isStopped = false;
+
+        if (ReachedDestination())
+        {
+            investigationWaiting = true;
+            investigationTimer = investigationWaitTime;
+            agent.isStopped = true;
+            return;
+        }
+
+        FaceMovementDirection();
+    }
+
+    void FinishInvestigation()
+    {
+        hearing.ClearInvestigation();
+
+        isInvestigating = false;
+        investigationWaiting = false;
+
+        agent.isStopped = false;
+
+        // Return to the previous patrol route
+        agent.SetDestination(
+            patrolPoints[currentPoint].position
+        );
+    }
+
+    void UpdatePatrol()
+    {
         if (isWaiting)
         {
             waitTimer -= Time.deltaTime;
@@ -70,6 +174,7 @@ public class EnemyPatrol : MonoBehaviour
                     (currentPoint + 1) % patrolPoints.Length;
 
                 agent.isStopped = false;
+
                 agent.SetDestination(
                     patrolPoints[currentPoint].position
                 );
@@ -80,10 +185,7 @@ public class EnemyPatrol : MonoBehaviour
 
         agent.isStopped = false;
 
-        // Check whether the enemy reached its destination
-        if (!agent.pathPending &&
-            agent.remainingDistance <= agent.stoppingDistance + 0.1f &&
-            (!agent.hasPath || agent.velocity.sqrMagnitude < 0.01f))
+        if (ReachedDestination())
         {
             isWaiting = true;
             waitTimer = waitTime;
@@ -91,23 +193,36 @@ public class EnemyPatrol : MonoBehaviour
             return;
         }
 
-        // Face the direction of movement
+        FaceMovementDirection();
+    }
+
+    bool ReachedDestination()
+    {
+        return !agent.pathPending &&
+            agent.remainingDistance <=
+                agent.stoppingDistance + 0.1f &&
+            (!agent.hasPath ||
+                agent.velocity.sqrMagnitude < 0.01f);
+    }
+
+    void FaceMovementDirection()
+    {
         Vector3 direction =
             agent.steeringTarget - transform.position;
 
         direction.y = 0f;
 
-        if (direction.sqrMagnitude > 0.001f)
-        {
-            Quaternion targetRotation =
-                Quaternion.LookRotation(direction);
+        if (direction.sqrMagnitude < 0.001f)
+            return;
 
-            transform.rotation = Quaternion.RotateTowards(
-                transform.rotation,
-                targetRotation,
-                rotationSpeed * Time.deltaTime
-            );
-        }
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction);
+
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            targetRotation,
+            rotationSpeed * Time.deltaTime
+        );
     }
 }
 

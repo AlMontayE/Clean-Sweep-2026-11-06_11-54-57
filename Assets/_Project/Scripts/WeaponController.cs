@@ -98,6 +98,9 @@ public class WeaponController : MonoBehaviour
         // Use one bullet
         currentAmmo--;
 
+        // Notify nearby enemies of the gunshot
+        GunshotNoise.Emit(transform.position, 20f);
+
 
         Debug.Log("Ammo: " + currentAmmo + "/" + reserveAmmo);
 
