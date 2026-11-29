@@ -10,6 +10,8 @@ public class EnemyPatrol : MonoBehaviour
     [SerializeField] private Transform[] patrolPoints;
     [SerializeField] private float waitTime = 1f;
     [SerializeField] private float rotationSpeed = 180f;
+    [SerializeField] private float turnBeforeMoveAngle = 8f;
+
 
     [Header("Investigation Settings")]
     [SerializeField] private float investigationWaitTime = 3f;
@@ -52,6 +54,8 @@ public class EnemyPatrol : MonoBehaviour
             enabled = false;
             return;
         }
+
+        agent.isStopped = true;
 
         agent.SetDestination(patrolPoints[currentPoint].position);
     }
@@ -132,8 +136,6 @@ public class EnemyPatrol : MonoBehaviour
             return;
         }
 
-        agent.isStopped = false;
-
         if (ReachedDestination())
         {
             investigationWaiting = true;
@@ -142,7 +144,7 @@ public class EnemyPatrol : MonoBehaviour
             return;
         }
 
-        FaceMovementDirection();
+        agent.isStopped = !FaceMovementDirection();
     }
 
     void FinishInvestigation()
@@ -152,7 +154,7 @@ public class EnemyPatrol : MonoBehaviour
         isInvestigating = false;
         investigationWaiting = false;
 
-        agent.isStopped = false;
+        agent.isStopped = true;
 
         // Return to the previous patrol route
         agent.SetDestination(
@@ -173,7 +175,7 @@ public class EnemyPatrol : MonoBehaviour
                 currentPoint =
                     (currentPoint + 1) % patrolPoints.Length;
 
-                agent.isStopped = false;
+                agent.isStopped = true;
 
                 agent.SetDestination(
                     patrolPoints[currentPoint].position
@@ -193,7 +195,9 @@ public class EnemyPatrol : MonoBehaviour
             return;
         }
 
-        FaceMovementDirection();
+
+        agent.isStopped = !FaceMovementDirection();
+
     }
 
     bool ReachedDestination()
@@ -205,24 +209,39 @@ public class EnemyPatrol : MonoBehaviour
                 agent.velocity.sqrMagnitude < 0.01f);
     }
 
-    void FaceMovementDirection()
+
+    bool FaceMovementDirection()
     {
+        // Wait until Unity has calculated the path
+        if (agent.pathPending || !agent.hasPath)
+            return false;
+
         Vector3 direction =
             agent.steeringTarget - transform.position;
 
         direction.y = 0f;
 
         if (direction.sqrMagnitude < 0.001f)
-            return;
+            return true;
 
         Quaternion targetRotation =
             Quaternion.LookRotation(direction);
 
+        // Rotate toward the next point on the path
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
             targetRotation,
             rotationSpeed * Time.deltaTime
         );
+
+        // Only allow movement when facing the path
+        float angle = Quaternion.Angle(
+            transform.rotation,
+            targetRotation
+        );
+
+        return angle <= turnBeforeMoveAngle;
     }
+
 }
 
