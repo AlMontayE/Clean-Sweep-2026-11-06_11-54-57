@@ -718,6 +718,7 @@ GameObject:
   - component: {fileID: 5291927043130740707}
   - component: {fileID: 9150854612718699156}
   - component: {fileID: 8846923860583055648}
+  - component: {fileID: 6939167508467074808}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -871,6 +872,20 @@ MonoBehaviour:
   detectionDistance: 1.5
   detectionRadius: 0.15
   detectionHeight: 1
+--- !u!114 &6939167508467074808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7727174473320271842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab5056921ff9b9446a03ab95aa3af364, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 575812330988331423}
+  movementThreshold: 0.1
 --- !u!1 &7848395834563603206
 GameObject:
   m_ObjectHideFlags: 0
@@ -1165,6 +1180,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemyVisual
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: e39c99db657cc854ebf9c8e38853adb6, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 8f50064aa510f2344a264267d754c781, type: 2}
+    - target: {fileID: 5866666021909216657, guid: e39c99db657cc854ebf9c8e38853adb6, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -1216,6 +1239,11 @@ Transform:
 --- !u!4 &536223437956426086 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3321919801592875672, guid: e39c99db657cc854ebf9c8e38853adb6, type: 3}
+  m_PrefabInstance: {fileID: 6239499696299695118}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &575812330988331423 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: e39c99db657cc854ebf9c8e38853adb6, type: 3}
   m_PrefabInstance: {fileID: 6239499696299695118}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1811913302693947618 stripped

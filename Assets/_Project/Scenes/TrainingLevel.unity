@@ -2093,6 +2093,10 @@ PrefabInstance:
       propertyPath: 'patrolPoints.Array.data[1]'
       value: 
       objectReference: {fileID: 1411007213}
+    - target: {fileID: 5579933557657998150, guid: b0c9e0402b3b02144be53534b8c1fc27, type: 3}
+      propertyPath: maxHealth
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 7727174473320271842, guid: b0c9e0402b3b02144be53534b8c1fc27, type: 3}
       propertyPath: m_Name
       value: Enemy
