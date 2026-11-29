@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 [RequireComponent(typeof(EnemyVision))]
 public class EnemyTracking : MonoBehaviour
@@ -8,10 +9,20 @@ public class EnemyTracking : MonoBehaviour
 
     private EnemyVision vision;
 
+
     void Awake()
     {
         vision = GetComponent<EnemyVision>();
+
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+
+        if (agent != null)
+        {
+            agent.updatePosition = true;
+            agent.updateRotation = false;
+        }
     }
+
 
     void Update()
     {
