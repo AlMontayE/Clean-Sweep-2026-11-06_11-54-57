@@ -20,6 +20,11 @@ public class EnemyAnimationController : MonoBehaviour
     private static readonly int IsEngaging =
         Animator.StringToHash("IsEngaging");
 
+
+    private static readonly int Fire =
+        Animator.StringToHash("Fire");
+
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -53,5 +58,33 @@ public class EnemyAnimationController : MonoBehaviour
 
         animator.SetBool(IsMoving, moving);
     }
+
+
+    public void PlayFireAnimation()
+    {
+        if (animator == null)
+            return;
+
+        animator.SetTrigger(Fire);
+    }
+
+
+    public bool IsReadyToShoot
+    {
+        get
+        {
+            if (animator == null ||
+                !animator.isActiveAndEnabled)
+                return false;
+
+            if (animator.IsInTransition(0))
+                return false;
+
+            return animator.GetCurrentAnimatorStateInfo(0)
+                .IsName("Enemy_AimIdle");
+        }
+    }
+
+
 }
 

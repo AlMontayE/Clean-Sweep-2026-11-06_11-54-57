@@ -15,12 +15,16 @@ public class EnemyShooting : MonoBehaviour
     [SerializeField] private float muzzleOffset = 0.45f;
 
     private EnemyVision vision;
+    private EnemyAnimationController animationController;
+
     private float visibleTimer;
     private float nextShotTime;
 
     void Awake()
     {
         vision = GetComponent<EnemyVision>();
+        animationController =
+            GetComponent<EnemyAnimationController>();
     }
 
     void Update()
@@ -46,6 +50,11 @@ public class EnemyShooting : MonoBehaviour
         if (visibleTimer < reactionTime)
             return;
 
+        // Wait until the rifle is fully raised
+        if (animationController == null ||
+            !animationController.IsReadyToShoot)
+            return;
+
         // Respect the weapon's rate of fire
         if (Time.time < nextShotTime)
             return;
@@ -59,7 +68,7 @@ public class EnemyShooting : MonoBehaviour
 
         Vector3 direction = targetPoint - origin;
 
-        // Wait until the enemy is facing the player
+        // Wait until the enemy faces the player
         Vector3 flatDirection = direction;
         flatDirection.y = 0f;
 
@@ -71,6 +80,9 @@ public class EnemyShooting : MonoBehaviour
 
         // Fire the shot
         nextShotTime = Time.time + fireInterval;
+
+        // Play firing animation even if the shot misses
+        animationController.PlayFireAnimation();
 
         if (Physics.Raycast(
             origin,
@@ -90,3 +102,4 @@ public class EnemyShooting : MonoBehaviour
         }
     }
 }
+
