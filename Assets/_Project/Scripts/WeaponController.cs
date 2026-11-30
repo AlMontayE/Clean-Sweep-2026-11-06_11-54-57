@@ -15,6 +15,13 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private WeaponRecoil weaponRecoil;
 
 
+    [Header("Weapon Animations")]
+    [SerializeField] private Animator m4Animator;
+
+    [SerializeField] private float emptyReloadTime = 2.8f;
+
+
+
     [Header("Fire Mode")]
     [SerializeField] private float roundsPerMinute = 600f;
     [SerializeField] private bool automaticFire = false;
@@ -89,6 +96,9 @@ public class WeaponController : MonoBehaviour
         if (isReloading)
             return;
 
+        if (IsDrawing())
+            return;
+
         // Prevent firing faster than the weapon allows
         if (Time.time < nextShotTime)
             return;
@@ -105,6 +115,22 @@ public class WeaponController : MonoBehaviour
 
         // Use one bullet
         currentAmmo--;
+
+
+        if (m4Animator != null)
+        {
+            // Restart the firing animation during automatic fire
+            if (m4Animator.GetCurrentAnimatorStateInfo(0)
+                .IsName("Fire"))
+            {
+                m4Animator.Play("Fire", 0, 0f);
+            }
+            else
+            {
+                m4Animator.SetTrigger("Fire");
+            }
+        }
+
 
         // Notify nearby enemies of the gunshot
         GunshotNoise.Emit(transform.position, 20f);
@@ -176,23 +202,38 @@ public class WeaponController : MonoBehaviour
         }
     }
 
+
     void StartReload()
     {
-        // Prevent unnecessary or repeated reloads
-        if (isReloading || currentAmmo == magazineSize || reserveAmmo <= 0)
+        if (isReloading ||
+            currentAmmo == magazineSize ||
+            reserveAmmo <= 0 ||
+            IsDrawing())
             return;
 
-        StartCoroutine(Reload());
+        bool emptyMagazine = currentAmmo == 0;
+
+        StartCoroutine(Reload(emptyMagazine));
     }
 
-    IEnumerator Reload()
+
+    IEnumerator Reload(bool emptyMagazine)
     {
         isReloading = true;
+
+
+        if (m4Animator != null)
+        {
+            m4Animator.SetTrigger(
+                emptyMagazine ? "ReloadEmpty" : "Reload"
+            );
+        }
+
 
         Debug.Log("Reloading...");
 
         // Wait for the reload to finish
-        yield return new WaitForSeconds(reloadTime);
+        yield return new WaitForSeconds(emptyMagazine ? emptyReloadTime : reloadTime);
 
         int ammoNeeded = magazineSize - currentAmmo;
         int ammoToLoad = Mathf.Min(ammoNeeded, reserveAmmo);
@@ -205,4 +246,23 @@ public class WeaponController : MonoBehaviour
         Debug.Log("Reload complete! Ammo: " +
                   currentAmmo + "/" + reserveAmmo);
     }
+
+
+    private bool IsDrawing()
+    {
+        if (m4Animator == null)
+            return false;
+
+        if (m4Animator.GetCurrentAnimatorStateInfo(0)
+            .IsName("Draw"))
+            return true;
+
+        if (m4Animator.IsInTransition(0) &&
+            m4Animator.GetNextAnimatorStateInfo(0)
+            .IsName("Draw"))
+            return true;
+
+        return false;
+    }
+
 }

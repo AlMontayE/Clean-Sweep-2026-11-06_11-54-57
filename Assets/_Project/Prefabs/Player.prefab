@@ -741,11 +741,13 @@ MonoBehaviour:
   weaponRange: 100
   verticalRecoil: 2.5
   weaponRecoil: {fileID: 8910061518819761471}
+  m4Animator: {fileID: 1726343147400087227}
+  emptyReloadTime: 3.8
   roundsPerMinute: 600
   automaticFire: 0
   magazineSize: 32
   reserveAmmo: 90
-  reloadTime: 2
+  reloadTime: 3.63
   playerCamera: {fileID: 7292891014628748694}
 --- !u!114 &8211838808737241609
 MonoBehaviour:
@@ -1415,6 +1417,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5066045829851879821}
   m_SourcePrefab: {fileID: 100100000, guid: bf7108fffa0ec934db1c843306e59014, type: 3}
+--- !u!95 &1726343147400087227 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: bf7108fffa0ec934db1c843306e59014, type: 3}
+  m_PrefabInstance: {fileID: 5088969017330694954}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4689688837868985537 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bf7108fffa0ec934db1c843306e59014, type: 3}
