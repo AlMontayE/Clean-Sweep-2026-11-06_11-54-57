@@ -37,13 +37,17 @@ public class MissionManager : MonoBehaviour
 
         int alive = 0;
 
+
         foreach (EnemyHealth enemy in enemies)
         {
-            if (enemy != null && enemy.gameObject.activeInHierarchy)
+            if (enemy != null &&
+                enemy.gameObject.activeInHierarchy &&
+                !enemy.IsDead)
             {
                 alive++;
             }
         }
+
 
         enemiesRemaining = alive;
 

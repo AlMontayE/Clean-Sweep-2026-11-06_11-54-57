@@ -171,8 +171,22 @@ public class WeaponController : MonoBehaviour
                 DamageHitbox hitbox =
                     hit.collider.GetComponent<DamageHitbox>();
 
+
                 if (hitbox != null)
                 {
+                    // Record the bullet impact before damage is applied.
+                    EnemyRagdoll ragdoll =
+                        enemy.GetComponent<EnemyRagdoll>();
+
+                    if (ragdoll != null)
+                    {
+                        ragdoll.RecordBulletImpact(
+                            hit.point,
+                            ray.direction,
+                            hit.collider
+                        );
+                    }
+
                     enemy.TakeDamage(hitbox.Damage);
 
                     Debug.Log(
@@ -180,6 +194,7 @@ public class WeaponController : MonoBehaviour
                         $"for {hitbox.Damage} damage"
                     );
                 }
+
             }
 
 
