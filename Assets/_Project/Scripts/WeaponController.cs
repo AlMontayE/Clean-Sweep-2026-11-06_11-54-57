@@ -29,13 +29,21 @@ public class WeaponController : MonoBehaviour
 
     private int currentAmmo;
     private bool isReloading = false;
-    private Camera playerCamera;
+
+    [Header("Camera Reference")]
+    [SerializeField] private Camera playerCamera;
 
     void Start()
     {
-        playerCamera = GetComponent<Camera>();
         currentAmmo = magazineSize;
         playerLook = GetComponent<PlayerLook>();
+
+        if (playerCamera == null)
+        {
+            Debug.LogError(
+                "WeaponController: FPS_GameplayCamera not assigned!"
+            );
+        }
     }
 
     void Update()
@@ -104,9 +112,23 @@ public class WeaponController : MonoBehaviour
 
         Debug.Log("Ammo: " + currentAmmo + "/" + reserveAmmo);
 
+
+        if (playerCamera == null)
+            return;
+
+        // Shoot through the center of the active gameplay camera
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
+
+        // Temporary debugging line
+        Debug.DrawRay(
+            ray.origin,
+            ray.direction * weaponRange,
+            Color.red,
+            5f
+        );
+
 
         if (Physics.Raycast(ray, out RaycastHit hit, weaponRange))
         {
