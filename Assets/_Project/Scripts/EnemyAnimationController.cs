@@ -12,13 +12,18 @@ public class EnemyAnimationController : MonoBehaviour
     [SerializeField] private float movementThreshold = 0.1f;
 
     private NavMeshAgent agent;
+    private EnemyVision vision;
 
     private static readonly int IsMoving =
         Animator.StringToHash("IsMoving");
 
+    private static readonly int IsEngaging =
+        Animator.StringToHash("IsEngaging");
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        vision = GetComponent<EnemyVision>();
 
         if (animator == null)
         {
@@ -28,10 +33,20 @@ public class EnemyAnimationController : MonoBehaviour
 
     void Update()
     {
-        if (animator == null || !agent.isOnNavMesh)
+        if (animator == null)
             return;
 
+        // Check whether the enemy sees the player
+        bool engaging =
+            vision != null &&
+            vision.isActiveAndEnabled &&
+            vision.HasLineOfSight;
+
+        animator.SetBool(IsEngaging, engaging);
+
+        // Determine whether the enemy is moving
         bool moving =
+            agent.isOnNavMesh &&
             !agent.isStopped &&
             agent.velocity.sqrMagnitude >
             movementThreshold * movementThreshold;
@@ -39,3 +54,4 @@ public class EnemyAnimationController : MonoBehaviour
         animator.SetBool(IsMoving, moving);
     }
 }
+

@@ -1,83 +1,88 @@
 
-
 using UnityEngine;
+using System;
 
 public class EnemyVision : MonoBehaviour
 {
     [Header("Vision Settings")]
+    [SerializeField] private Transform player;
     [SerializeField] private float viewDistance = 10f;
     [SerializeField] private float fieldOfView = 100f;
     [SerializeField] private float eyeHeight = 1.5f;
-
-    private Transform player;
 
     public bool HasLineOfSight { get; private set; }
     public Transform Target => player;
 
     void Start()
     {
-        GameObject playerObject =
-            GameObject.FindGameObjectWithTag("Player");
-
-        if (playerObject == null)
+        if (player == null)
         {
-            Debug.LogError("Player not found!");
-            enabled = false;
-            return;
-        }
+            PlayerHealth playerHealth =
+                FindFirstObjectByType<PlayerHealth>();
 
-        player = playerObject.transform;
+            if (playerHealth != null)
+                player = playerHealth.transform;
+        }
     }
 
     void Update()
     {
-        HasLineOfSight = CanSeePlayer();
-    }
+        HasLineOfSight = false;
 
-    private bool CanSeePlayer()
-    {
         if (player == null)
-            return false;
+            return;
 
         Vector3 eyePosition =
             transform.position + Vector3.up * eyeHeight;
 
-        Vector3 playerTarget =
+        Vector3 targetPosition =
             player.position + Vector3.up * 0.8f;
 
-        Vector3 direction = playerTarget - eyePosition;
+        Vector3 direction = targetPosition - eyePosition;
+        float distance = direction.magnitude;
 
-        // Check distance
-        if (direction.magnitude > viewDistance)
-            return false;
+        if (distance > viewDistance || distance < 0.01f)
+            return;
 
-        // Check field of view
         Vector3 flatDirection =
-            player.position - transform.position;
+            Vector3.ProjectOnPlane(direction, Vector3.up);
 
-        flatDirection.y = 0f;
+        Vector3 flatForward =
+            Vector3.ProjectOnPlane(transform.forward, Vector3.up);
 
-        float angle = Vector3.Angle(
-            transform.forward,
-            flatDirection
-        );
+        if (Vector3.Angle(flatForward, flatDirection) >
+            fieldOfView * 0.5f)
+            return;
 
-        if (angle > fieldOfView / 2f)
-            return false;
-
-        // Check line of sight
-        if (Physics.Raycast(
+        // Detect everything between the enemy and player.
+        RaycastHit[] hits = Physics.RaycastAll(
             eyePosition,
             direction.normalized,
-            out RaycastHit hit,
-            direction.magnitude,
+            distance + 0.1f,
             Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore))
-        {
-            return hit.collider.transform == player ||
-                   hit.collider.transform.IsChildOf(player);
-        }
+            QueryTriggerInteraction.Ignore
+        );
 
-        return false;
+        // RaycastAll does not guarantee hit order.
+        Array.Sort(
+            hits,
+            (a, b) => a.distance.CompareTo(b.distance)
+        );
+
+        foreach (RaycastHit hit in hits)
+        {
+            Transform hitTransform = hit.collider.transform;
+
+            // Ignore all colliders belonging to this enemy.
+            if (hitTransform.IsChildOf(transform))
+                continue;
+
+            // The nearest non-self hit determines visibility.
+            HasLineOfSight =
+                hitTransform == player ||
+                hitTransform.IsChildOf(player);
+
+            break;
+        }
     }
 }
