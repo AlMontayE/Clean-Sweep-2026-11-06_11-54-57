@@ -801,6 +801,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b13c47d0c3debd54e9874cecd29f9565, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  player: {fileID: 0}
   viewDistance: 10
   fieldOfView: 100
   eyeHeight: 1.5
@@ -869,10 +870,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fc45ec89969d5748a6ef779685a1741, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  patrolPoints: []
+  patrolPoints:
+  - {fileID: 0}
   waitTime: 1
   rotationSpeed: 180
   turnBeforeMoveAngle: 8
+  minimumAnimatedTurnAngle: 35
+  turnAnimationDuration: 1.8
   investigationWaitTime: 3
 --- !u!114 &9150854612718699156
 MonoBehaviour:

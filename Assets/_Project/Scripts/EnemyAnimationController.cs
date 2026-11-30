@@ -25,6 +25,14 @@ public class EnemyAnimationController : MonoBehaviour
         Animator.StringToHash("Fire");
 
 
+    private static readonly int TurnLeft =
+        Animator.StringToHash("TurnLeft");
+
+    private static readonly int TurnRight =
+        Animator.StringToHash("TurnRight");
+
+
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -67,6 +75,35 @@ public class EnemyAnimationController : MonoBehaviour
 
         animator.SetTrigger(Fire);
     }
+
+
+    public void PlayPatrolTurn(float signedAngle)
+    {
+        if (animator == null || !animator.isActiveAndEnabled)
+            return;
+
+        // Don't play patrol turns during combat
+        if (animator.GetBool(IsEngaging))
+            return;
+
+        // Ignore small adjustments
+        if (Mathf.Abs(signedAngle) < 35f)
+            return;
+
+        // Clear any previous turn request
+        animator.ResetTrigger(TurnLeft);
+        animator.ResetTrigger(TurnRight);
+
+        if (signedAngle < 0f)
+        {
+            animator.SetTrigger(TurnLeft);
+        }
+        else
+        {
+            animator.SetTrigger(TurnRight);
+        }
+    }
+
 
 
     public bool IsReadyToShoot
