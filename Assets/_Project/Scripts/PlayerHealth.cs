@@ -1,11 +1,20 @@
-
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Player Health")]
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private int currentHealth;
+
+    [Header("Health HUD")]
+    [SerializeField] private Image healthBarFill;
+    [SerializeField] private TMP_Text healthCounterText;
+
+    [Header("Damage Screen Effect")]
+    [SerializeField] private DamageScreenEffect damageScreenEffect;
+
 
     [Header("Death Ragdoll")]
     [SerializeField] private EnemyRagdoll playerDeathBodyPrefab;
@@ -24,6 +33,7 @@ public class PlayerHealth : MonoBehaviour
     {
         currentHealth = maxHealth;
         IsDead = false;
+        UpdateHealthHUD();
     }
 
     public void TakeDamage(int damage)
@@ -33,7 +43,13 @@ public class PlayerHealth : MonoBehaviour
 
         currentHealth = Mathf.Max(
             currentHealth - damage, 0
-        );
+            );
+        UpdateHealthHUD();
+
+        if (damageScreenEffect != null)
+        {
+            damageScreenEffect.RegisterDamage(damage);
+        }
 
         Debug.Log("Player Health: " + currentHealth);
 
@@ -174,19 +190,29 @@ public class PlayerHealth : MonoBehaviour
 
     }
 
-    // Temporary testing methods
-    [ContextMenu("Test: Take 25 Damage")]
-    private void TestDamage()
+
+    private void UpdateHealthHUD()
     {
-        if (Application.isPlaying)
-            TakeDamage(25);
+        float healthPercentage =
+            (float)currentHealth / maxHealth;
+
+        if (healthBarFill != null)
+        {
+            healthBarFill.fillAmount = healthPercentage;
+
+            healthBarFill.color = Color.Lerp(
+                Color.red,
+                new Color(0.55f, 0.75f, 0.6f),
+                healthPercentage
+            );
+        }
+
+        if (healthCounterText != null)
+        {
+            healthCounterText.text =
+                $"HEALTH {currentHealth} / {maxHealth}";
+        }
     }
 
-    [ContextMenu("Test: Fatal Damage")]
-    private void TestDeath()
-    {
-        if (Application.isPlaying)
-            TakeDamage(currentHealth);
-    }
 }
 

@@ -1,7 +1,7 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
+using TMPro;
 
 public class WeaponController : MonoBehaviour
 {
@@ -40,9 +40,13 @@ public class WeaponController : MonoBehaviour
     [Header("Camera Reference")]
     [SerializeField] private Camera playerCamera;
 
+    [Header("Ammo HUD")]
+    [SerializeField] private TMP_Text ammoCounterText;
+
     void Start()
     {
         currentAmmo = magazineSize;
+        UpdateAmmoCounter();
         playerLook = GetComponent<PlayerLook>();
 
         if (playerCamera == null)
@@ -115,6 +119,7 @@ public class WeaponController : MonoBehaviour
 
         // Use one bullet
         currentAmmo--;
+        UpdateAmmoCounter();
 
 
         if (m4Animator != null)
@@ -147,13 +152,7 @@ public class WeaponController : MonoBehaviour
             new Vector3(0.5f, 0.5f, 0f)
         );
 
-        // Temporary debugging line
-        Debug.DrawRay(
-            ray.origin,
-            ray.direction * weaponRange,
-            Color.red,
-            5f
-        );
+       
 
 
         if (Physics.Raycast(ray, out RaycastHit hit, weaponRange))
@@ -255,6 +254,7 @@ public class WeaponController : MonoBehaviour
 
         currentAmmo += ammoToLoad;
         reserveAmmo -= ammoToLoad;
+        UpdateAmmoCounter();
 
         isReloading = false;
 
@@ -279,5 +279,16 @@ public class WeaponController : MonoBehaviour
 
         return false;
     }
+
+
+    private void UpdateAmmoCounter()
+    {
+        if (ammoCounterText != null)
+        {
+            ammoCounterText.text =
+                $"{currentAmmo:00} / {reserveAmmo:00}";
+        }
+    }
+
 
 }
