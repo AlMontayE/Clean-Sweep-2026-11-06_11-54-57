@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(CanvasGroup))]
@@ -32,7 +31,6 @@ public class DamageScreenEffect : MonoBehaviour
             return;
         }
 
-        // Gradually remove the red tint.
         float fadeSpeed = maxRedOpacity /
             Mathf.Max(0.01f, fadeDuration);
 
@@ -48,13 +46,11 @@ public class DamageScreenEffect : MonoBehaviour
         if (damage <= 0)
             return;
 
-        // Every hit increases the redness.
         canvasGroup.alpha = Mathf.Min(
             maxRedOpacity,
             canvasGroup.alpha + damage * opacityPerDamage
         );
 
-        // Restart the recovery timer.
         timeSinceLastHit = 0f;
     }
 }

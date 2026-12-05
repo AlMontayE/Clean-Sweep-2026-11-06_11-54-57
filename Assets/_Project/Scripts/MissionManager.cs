@@ -8,6 +8,14 @@ public class MissionManager : MonoBehaviour
     [Header("Mission Status")]
     [SerializeField] private int enemiesRemaining;
 
+    [Header("Campaign Progress")]
+    [Tooltip("Mission 1 = 0, Mission 2 = 1, Mission 3 = 2. Set per scene.")]
+    [SerializeField, Min(0)] private int missionIndex = 0;
+    [SerializeField, Min(1)] private int totalMissions = 3;
+    [Tooltip("Exact name of the next mission scene. Leave empty for the final mission.")]
+    [SerializeField] private string nextMissionSceneName;
+    // Use the same save key as MainMenuController.
+    private const string ProgressKey = "HighestUnlockedMission";
 
     [Header("Mission UI")]
     [SerializeField] private TMP_Text hostilesCounterText;
@@ -21,9 +29,6 @@ public class MissionManager : MonoBehaviour
     [SerializeField] private float fadeDuration = 1.2f;
 
     private bool deathSequenceStarted;
-
-
-
 
     private EnemyHealth[] enemies;
     private PlayerHealth playerHealth;
@@ -47,7 +52,6 @@ public class MissionManager : MonoBehaviour
             deathFadeOverlay.blocksRaycasts = false;
         }
 
-
         enemies = FindObjectsByType<EnemyHealth>(
             FindObjectsSortMode.None
         );
@@ -68,12 +72,10 @@ public class MissionManager : MonoBehaviour
         if (missionComplete || enemies.Length == 0)
             return;
 
-        // Do not complete the mission if the player died
         if (playerHealth == null || playerHealth.IsDead)
             return;
 
         int alive = 0;
-
 
         foreach (EnemyHealth enemy in enemies)
         {
@@ -85,7 +87,6 @@ public class MissionManager : MonoBehaviour
             }
         }
 
-
         enemiesRemaining = alive;
         UpdateHostilesCounter();
 
@@ -95,16 +96,14 @@ public class MissionManager : MonoBehaviour
         }
     }
 
-
-
-
     void CompleteMission()
     {
         missionComplete = true;
+        // Persist the unlock before showing the completion menu.
+        UnlockNextMission();
 
         Debug.Log("MISSION COMPLETE! All hostiles eliminated.");
 
-        // Stop mouse-look from locking the cursor again.
         PlayerLook playerLook =
             FindFirstObjectByType<PlayerLook>();
 
@@ -113,20 +112,64 @@ public class MissionManager : MonoBehaviour
             playerLook.enabled = false;
         }
 
-        // Display the mission completion screen.
         if (missionCompletePanel != null)
         {
             missionCompletePanel.SetActive(true);
         }
 
-        // Unlock the mouse for UI interaction.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
+    private void UnlockNextMission()
+    {
 
+        int lastMissionIndex = totalMissions - 1;
+        if (missionIndex >= lastMissionIndex)
+        {
+            Debug.Log("Final mission completed. Campaign progress retained.");
+            return;
+        }
+        // Replaying earlier missions must not overwrite newer unlocks.
+        int unlocked = PlayerPrefs.GetInt(ProgressKey, 0);
+        int nextIndex = missionIndex + 1;
 
+        if (nextIndex > unlocked)
+        {
+            PlayerPrefs.SetInt(ProgressKey, nextIndex);
+            PlayerPrefs.Save();
+            Debug.Log($"Campaign saved: Mission {nextIndex + 1} unlocked.");
+        }
+    }
 
+    public void PlayNextMission()
+    {
+        if (!missionComplete)
+            return;
+
+        if (missionIndex >= totalMissions - 1)
+        {
+            ReturnToMainMenu();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(nextMissionSceneName))
+        {
+            Debug.LogError("MissionManager: Next Mission Scene Name is empty.");
+            return;
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(nextMissionSceneName);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene("MainMenu");
+    }
 
     private void UpdateHostilesCounter()
     {
@@ -138,14 +181,12 @@ public class MissionManager : MonoBehaviour
     }
     public void RestartMission()
     {
-        // Restore normal game speed.
+
         Time.timeScale = 1f;
 
-        // Lock the cursor for first-person gameplay.
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        // Reload the current mission.
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().name
         );
@@ -161,14 +202,14 @@ public class MissionManager : MonoBehaviour
 
     private IEnumerator PlayDeathSequence()
     {
-        // Briefly show the moment after death.
+
         yield return new WaitForSecondsRealtime(
             deathViewDuration
         );
 
         if (deathFadeOverlay != null)
         {
-            // Display the fade above the gameplay HUD.
+            // Render the death fade over the gameplay HUD.
             deathFadeOverlay.transform.SetAsLastSibling();
 
             float elapsed = 0f;
@@ -187,21 +228,23 @@ public class MissionManager : MonoBehaviour
             deathFadeOverlay.alpha = 1f;
         }
 
-        // Display the failure screen above the black overlay.
         if (missionFailedPanel != null)
         {
             missionFailedPanel.SetActive(true);
+            // The failure menu must appear above the black fade.
             missionFailedPanel.transform.SetAsLastSibling();
         }
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        // Pause gameplay while the retry menu is open.
         Time.timeScale = 0f;
     }
 
-
+    public void FinishCampaign()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("ThanksForPlaying");
+    }
 
 }
-

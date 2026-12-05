@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 8da7f6ecab9888340bcf868cbdf444be
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 423916
+  packageName: "Roomwright Lite \u2013 Procedural Office Interiors"
+  packageVersion: 1.0
+  assetPath: Assets/Roomwright Lite/Editor/Roomwright.Lite.Editor.asmdef
+  uploadId: 1036102

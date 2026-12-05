@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -20,18 +19,14 @@ public class EnemyAnimationController : MonoBehaviour
     private static readonly int IsEngaging =
         Animator.StringToHash("IsEngaging");
 
-
     private static readonly int Fire =
         Animator.StringToHash("Fire");
-
 
     private static readonly int TurnLeft =
         Animator.StringToHash("TurnLeft");
 
     private static readonly int TurnRight =
         Animator.StringToHash("TurnRight");
-
-
 
     void Awake()
     {
@@ -49,7 +44,6 @@ public class EnemyAnimationController : MonoBehaviour
         if (animator == null)
             return;
 
-        // Check whether the enemy sees the player
         bool engaging =
             vision != null &&
             vision.isActiveAndEnabled &&
@@ -57,7 +51,6 @@ public class EnemyAnimationController : MonoBehaviour
 
         animator.SetBool(IsEngaging, engaging);
 
-        // Determine whether the enemy is moving
         bool moving =
             agent.isOnNavMesh &&
             !agent.isStopped &&
@@ -67,7 +60,6 @@ public class EnemyAnimationController : MonoBehaviour
         animator.SetBool(IsMoving, moving);
     }
 
-
     public void PlayFireAnimation()
     {
         if (animator == null)
@@ -76,21 +68,17 @@ public class EnemyAnimationController : MonoBehaviour
         animator.SetTrigger(Fire);
     }
 
-
     public void PlayPatrolTurn(float signedAngle)
     {
         if (animator == null || !animator.isActiveAndEnabled)
             return;
 
-        // Don't play patrol turns during combat
         if (animator.GetBool(IsEngaging))
             return;
 
-        // Ignore small adjustments
         if (Mathf.Abs(signedAngle) < 35f)
             return;
 
-        // Clear any previous turn request
         animator.ResetTrigger(TurnLeft);
         animator.ResetTrigger(TurnRight);
 
@@ -103,9 +91,7 @@ public class EnemyAnimationController : MonoBehaviour
             animator.SetTrigger(TurnRight);
         }
     }
-
-
-
+    // The enemy may fire only after reaching its settled aiming state.
     public bool IsReadyToShoot
     {
         get
@@ -122,6 +108,4 @@ public class EnemyAnimationController : MonoBehaviour
         }
     }
 
-
 }
-

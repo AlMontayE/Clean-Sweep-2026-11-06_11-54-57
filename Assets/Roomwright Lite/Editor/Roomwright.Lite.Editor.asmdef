@@ -1,0 +1,18 @@
+{
+    "name": "Roomwright.Lite.Editor",
+    "rootNamespace": "Roomwright.Lite.Editor",
+    "references": [
+        "Roomwright.Lite"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

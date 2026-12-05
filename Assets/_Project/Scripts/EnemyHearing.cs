@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class EnemyHearing : MonoBehaviour
@@ -31,11 +30,9 @@ public class EnemyHearing : MonoBehaviour
             position
         );
 
-        // Ignore gunshots outside hearing range
         if (distance > radius * hearingMultiplier)
             return;
 
-        // Remember where the gunshot occurred
         lastHeardPosition = position;
         heardGunshot = true;
     }
@@ -45,4 +42,3 @@ public class EnemyHearing : MonoBehaviour
         heardGunshot = false;
     }
 }
-

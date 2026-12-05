@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,7 +19,7 @@ public class WeaponADS : MonoBehaviour
 
     void Start()
     {
-        // Remember the rifle's original position
+        // Store the hip-fire transform as the ADS return position.
         hipPosition = transform.localPosition;
 
         if (playerCamera == null)
@@ -30,7 +29,6 @@ public class WeaponADS : MonoBehaviour
             return;
         }
 
-        // Remember the camera's original FOV
         hipFOV = playerCamera.fieldOfView;
     }
 
@@ -38,24 +36,20 @@ public class WeaponADS : MonoBehaviour
     {
         Mouse mouse = Mouse.current;
 
-        // Check whether the player is aiming
         bool isAiming = mouse != null &&
             Cursor.lockState == CursorLockMode.Locked &&
             mouse.rightButton.isPressed;
 
-        // Choose the weapon's target position
         Vector3 targetPosition = isAiming
             ? adsPosition
             : hipPosition;
 
-        // Smoothly move the rifle
         transform.localPosition = Vector3.Lerp(
             transform.localPosition,
             targetPosition,
             adsSpeed * Time.deltaTime
         );
 
-        // Smoothly adjust camera FOV
         float targetFOV = isAiming ? adsFOV : hipFOV;
 
         playerCamera.fieldOfView = Mathf.Lerp(

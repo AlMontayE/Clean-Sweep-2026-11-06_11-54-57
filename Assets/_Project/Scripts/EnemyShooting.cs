@@ -1,4 +1,4 @@
-
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyVision))]
@@ -14,6 +14,18 @@ public class EnemyShooting : MonoBehaviour
     [SerializeField] private float eyeHeight = 1.5f;
     [SerializeField] private float muzzleOffset = 0.45f;
 
+    [Header("Enemy Gunshot Audio")]
+    [Tooltip("Assign the 3D Audio Source from the EnemyWeaponAudio child.")]
+    [SerializeField] private AudioSource gunshotAudioSource;
+
+    [Tooltip("Assign your three AR gunshot variations here.")]
+    [SerializeField] private AudioClip[] gunshotClips;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float gunshotVolume = 1f;
+
+    private int lastGunshotIndex = -1;
+
     private EnemyVision vision;
     private EnemyAnimationController animationController;
 
@@ -23,83 +35,100 @@ public class EnemyShooting : MonoBehaviour
     void Awake()
     {
         vision = GetComponent<EnemyVision>();
-        animationController =
-            GetComponent<EnemyAnimationController>();
+        animationController = GetComponent<EnemyAnimationController>();
     }
 
     void Update()
     {
         Transform target = vision.Target;
 
-        // Stop attacking if we cannot see the player
         if (!vision.HasLineOfSight || target == null)
         {
             visibleTimer = 0f;
             return;
         }
 
-        PlayerHealth playerHealth =
-            target.GetComponent<PlayerHealth>();
-
+        PlayerHealth playerHealth = target.GetComponent<PlayerHealth>();
         if (playerHealth == null || playerHealth.IsDead)
+        {
+            visibleTimer = 0f;
             return;
+        }
 
-        // Allow the enemy time to react
         visibleTimer += Time.deltaTime;
-
         if (visibleTimer < reactionTime)
             return;
 
-        // Wait until the rifle is fully raised
-        if (animationController == null ||
-            !animationController.IsReadyToShoot)
+        if (animationController == null || !animationController.IsReadyToShoot)
             return;
 
-        // Respect the weapon's rate of fire
         if (Time.time < nextShotTime)
             return;
 
-        Vector3 origin = transform.position
-            + Vector3.up * eyeHeight
-            + transform.forward * muzzleOffset;
+        Vector3 origin = transform.position +
+                         Vector3.up * eyeHeight +
+                         transform.forward * muzzleOffset;
 
-        Vector3 targetPoint =
-            target.position + Vector3.up * 0.8f;
-
+        Vector3 targetPoint = vision.VisibleTargetPoint;
         Vector3 direction = targetPoint - origin;
+        float distance = direction.magnitude;
+        if (distance < 0.01f)
+            return;
 
-        // Wait until the enemy faces the player
-        Vector3 flatDirection = direction;
-        flatDirection.y = 0f;
+        Vector3 flatDirection = Vector3.ProjectOnPlane(direction, Vector3.up);
+        if (Vector3.Angle(transform.forward, flatDirection) > maxAimAngle)
+            return;
 
-        if (Vector3.Angle(
-            transform.forward, flatDirection) > maxAimAngle)
+        nextShotTime = Time.time + fireInterval;
+        animationController.PlayFireAnimation();
+        PlayGunshotAudio();
+        // Evaluate hits nearest-first so intervening geometry blocks shots.
+        RaycastHit[] hits = Physics.RaycastAll(
+            origin, direction.normalized, distance + 0.02f,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
         {
+            if (hit.collider.transform.IsChildOf(transform))
+                continue;
+
+            PlayerHealth hitPlayer = hit.collider.GetComponentInParent<PlayerHealth>();
+            if (hitPlayer == playerHealth)
+                playerHealth.TakeDamage(damagePerShot);
+
             return;
         }
+        // An exposed leaning viewpoint has no collider, so a clear ray counts as a hit.
+        if (vision.IsViewpointTarget)
+            playerHealth.TakeDamage(damagePerShot);
+    }
 
-        // Fire the shot
-        nextShotTime = Time.time + fireInterval;
+    private void PlayGunshotAudio()
+    {
+        if (gunshotAudioSource == null || !gunshotAudioSource.isActiveAndEnabled ||
+            gunshotClips == null || gunshotClips.Length == 0)
+            return;
 
-        // Play firing animation even if the shot misses
-        animationController.PlayFireAnimation();
-
-        if (Physics.Raycast(
-            origin,
-            direction.normalized,
-            out RaycastHit hit,
-            direction.magnitude + 0.05f,
-            Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore))
+        int index;
+        if (gunshotClips.Length == 1)
         {
-            PlayerHealth hitPlayer =
-                hit.collider.GetComponentInParent<PlayerHealth>();
-
-            if (hitPlayer != null)
-            {
-                hitPlayer.TakeDamage(damagePerShot);
-            }
+            index = 0;
         }
+        else
+        {
+
+            index = UnityEngine.Random.Range(0, gunshotClips.Length - 1);
+            if (index >= lastGunshotIndex && lastGunshotIndex >= 0)
+                index++;
+        }
+
+        AudioClip clip = gunshotClips[index];
+        if (clip == null)
+            return;
+
+        lastGunshotIndex = index;
+        gunshotAudioSource.PlayOneShot(clip, gunshotVolume);
     }
 }
-

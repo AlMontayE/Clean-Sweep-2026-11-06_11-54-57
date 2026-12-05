@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 45eb48cf6bf63e841844f893cf37eab8
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 423916
+  packageName: "Roomwright Lite \u2013 Procedural Office Interiors"
+  packageVersion: 1.0
+  assetPath: Assets/Roomwright Lite/Runtime/Resources/RoomwrightLite/Variants/Lit
+    Built-in Normal Emission.mat
+  uploadId: 1036102

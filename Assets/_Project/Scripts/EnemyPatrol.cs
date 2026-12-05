@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -7,11 +6,17 @@ using UnityEngine.AI;
 [RequireComponent(typeof(EnemyHearing))]
 public class EnemyPatrol : MonoBehaviour
 {
+    [Header("Guard Behavior")]
+    [SerializeField] private bool holdPosition = false;
+
     [Header("Patrol Settings")]
     [SerializeField] private Transform[] patrolPoints;
     [SerializeField] private float waitTime = 1f;
     [SerializeField] private float rotationSpeed = 180f;
     [SerializeField] private float turnBeforeMoveAngle = 8f;
+
+    [Header("Combat Turning")]
+    [SerializeField] private float combatRotationSpeed = 240f;
 
     [Header("Patrol Turning Animations")]
     [SerializeField] private float minimumAnimatedTurnAngle = 35f;
@@ -35,13 +40,13 @@ public class EnemyPatrol : MonoBehaviour
     private float investigationTimer;
     private Vector3 lastSoundPosition;
 
-    // Patrol turning state
     private bool needsPatrolTurnCheck = true;
     private bool isPatrolTurning;
     private float patrolTurnTimer;
 
     private Quaternion turnStartRotation;
     private Quaternion turnTargetRotation;
+    private Quaternion holdFacingRotation;
 
     void Awake()
     {
@@ -52,19 +57,15 @@ public class EnemyPatrol : MonoBehaviour
 
         animationController =
             GetComponent<EnemyAnimationController>();
-
+        // The agent handles movement while the script controls facing for turn animations.
         agent.updatePosition = true;
         agent.updateRotation = false;
     }
 
     void Start()
     {
-        if (patrolPoints == null || patrolPoints.Length == 0)
-        {
-            Debug.LogWarning("No patrol points assigned!");
-            enabled = false;
-            return;
-        }
+
+        holdFacingRotation = transform.rotation;
 
         if (!agent.isOnNavMesh)
         {
@@ -74,6 +75,20 @@ public class EnemyPatrol : MonoBehaviour
         }
 
         agent.isStopped = true;
+
+        if (holdPosition)
+        {
+            agent.ResetPath();
+            return;
+        }
+
+        if (patrolPoints == null || patrolPoints.Length == 0)
+        {
+            Debug.LogWarning("No patrol points assigned!");
+            enabled = false;
+            return;
+        }
+
         agent.SetDestination(patrolPoints[currentPoint].position);
     }
 
@@ -82,7 +97,6 @@ public class EnemyPatrol : MonoBehaviour
         if (!agent.isOnNavMesh)
             return;
 
-        // Combat always takes priority
         if (vision.HasLineOfSight)
         {
             if (isPatrolTurning)
@@ -92,17 +106,27 @@ public class EnemyPatrol : MonoBehaviour
             }
 
             agent.isStopped = true;
+            FaceCombatTarget();
             return;
         }
 
-        // Handle doors before continuing
+        if (holdPosition)
+        {
+            agent.isStopped = true;
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                holdFacingRotation,
+                rotationSpeed * Time.deltaTime
+            );
+            return;
+        }
+
         if (doorInteraction != null &&
             doorInteraction.HandleDoor())
         {
             return;
         }
 
-        // Respond to gunshots
         if (hearing.HasSoundToInvestigate)
         {
             if (!isInvestigating ||
@@ -121,6 +145,26 @@ public class EnemyPatrol : MonoBehaviour
         }
 
         UpdatePatrol();
+    }
+
+    void FaceCombatTarget()
+    {
+        Transform target = vision.Target;
+        if (target == null)
+            return;
+
+        Vector3 direction = vision.VisibleTargetPoint - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            targetRotation,
+            combatRotationSpeed * Time.deltaTime
+        );
     }
 
     void StartInvestigation()
@@ -193,7 +237,7 @@ public class EnemyPatrol : MonoBehaviour
 
     void UpdatePatrol()
     {
-        // Wait at patrol points
+
         if (isWaiting)
         {
             agent.isStopped = true;
@@ -210,14 +254,12 @@ public class EnemyPatrol : MonoBehaviour
                     patrolPoints[currentPoint].position
                 );
 
-                // Evaluate the new direction once
                 needsPatrolTurnCheck = true;
             }
 
             return;
         }
 
-        // Finish an active turning animation
         if (isPatrolTurning)
         {
             UpdatePatrolTurn();
@@ -232,8 +274,6 @@ public class EnemyPatrol : MonoBehaviour
             return;
         }
 
-        // When beginning a new patrol leg,
-        // decide whether a turn animation is needed
         if (needsPatrolTurnCheck)
         {
             agent.isStopped = true;
@@ -270,10 +310,9 @@ public class EnemyPatrol : MonoBehaviour
             }
         }
 
-        // Normal movement and small turns
         agent.isStopped = !FaceMovementDirection();
     }
-
+    // Turn the character root in sync with the patrol turning animation.
     void BeginPatrolTurn(
         float signedAngle,
         Vector3 direction)
@@ -287,7 +326,6 @@ public class EnemyPatrol : MonoBehaviour
         turnTargetRotation =
             Quaternion.LookRotation(direction);
 
-        // Trigger the appropriate animation once
         animationController.PlayPatrolTurn(signedAngle);
     }
 
@@ -302,7 +340,6 @@ public class EnemyPatrol : MonoBehaviour
             Mathf.Max(0.05f, turnAnimationDuration)
         );
 
-        // Rotate the enemy root during the animation
         float smoothProgress =
             Mathf.SmoothStep(0f, 1f, progress);
 
@@ -312,7 +349,6 @@ public class EnemyPatrol : MonoBehaviour
             smoothProgress
         );
 
-        // Resume patrol after the turn finishes
         if (progress >= 1f)
         {
             isPatrolTurning = false;
@@ -358,4 +394,3 @@ public class EnemyPatrol : MonoBehaviour
         return angle <= turnBeforeMoveAngle;
     }
 }
-

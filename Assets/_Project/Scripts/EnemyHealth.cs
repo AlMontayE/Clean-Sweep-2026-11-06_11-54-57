@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -54,14 +53,11 @@ public class EnemyHealth : MonoBehaviour
 
         Debug.Log($"{gameObject.name} eliminated!");
 
-        // Stop the enemy's navigation.
         NavMeshAgent agent = GetComponent<NavMeshAgent>();
 
         if (agent != null)
             agent.enabled = false;
-
-        // Stop patrol, vision, shooting, hearing,
-        // tracking, and other root AI scripts.
+        // Disable AI before enabling ragdoll physics.
         foreach (MonoBehaviour component in
                  GetComponents<MonoBehaviour>())
         {
@@ -72,14 +68,11 @@ public class EnemyHealth : MonoBehaviour
             component.enabled = false;
         }
 
-        // Disable the enemy's main physical collider,
-        // but keep the ragdoll bone colliders.
         foreach (Collider col in GetComponents<Collider>())
         {
             col.enabled = false;
         }
 
-        // Activate physics-based death.
         if (enemyRagdoll != null)
         {
             enemyRagdoll.ActivateRagdoll();
@@ -91,6 +84,5 @@ public class EnemyHealth : MonoBehaviour
             );
         }
 
-        //
     }
 }

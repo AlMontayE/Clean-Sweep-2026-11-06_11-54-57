@@ -14,13 +14,10 @@ public class WeaponController : MonoBehaviour
     private PlayerLook playerLook;
     [SerializeField] private WeaponRecoil weaponRecoil;
 
-
     [Header("Weapon Animations")]
     [SerializeField] private Animator m4Animator;
 
     [SerializeField] private float emptyReloadTime = 2.8f;
-
-
 
     [Header("Fire Mode")]
     [SerializeField] private float roundsPerMinute = 600f;
@@ -28,6 +25,8 @@ public class WeaponController : MonoBehaviour
 
     private float nextShotTime = 0f;
 
+    [Header("Fire Mode Popup")]
+    [SerializeField] private FireModePopupUI fireModePopup;
 
     [Header("Ammunition")]
     [SerializeField] private int magazineSize = 30;
@@ -43,11 +42,30 @@ public class WeaponController : MonoBehaviour
     [Header("Ammo HUD")]
     [SerializeField] private TMP_Text ammoCounterText;
 
+    [Header("Weapon Audio")]
+    [Tooltip("2D AudioSource on WeaponHolder/WeaponAudio. Turn off Play On Awake.")]
+    [SerializeField] private AudioSource weaponAudio;
+    [Tooltip("Assign your three AR gunshot variations here.")]
+    [SerializeField] private AudioClip[] arGunshots = new AudioClip[3];
+    [SerializeField] private AudioClip equipClip;
+    [SerializeField] private AudioClip aimClip;
+    [SerializeField] private AudioClip reloadClip;
+    [SerializeField] private AudioClip emptyReloadClip;
+    [SerializeField] private AudioClip dryFireClip;
+    [Range(0f, 1f)][SerializeField] private float gunshotVolume = 0.85f;
+    [Range(0f, 1f)][SerializeField] private float handlingVolume = 0.75f;
+
+    private int lastGunshotIndex = -1;
+    private bool wasDrawing;
+
     void Start()
     {
         currentAmmo = magazineSize;
         UpdateAmmoCounter();
         playerLook = GetComponent<PlayerLook>();
+        // Find the mission UI at runtime because the player prefab is shared across scenes.
+        if (fireModePopup == null)
+            fireModePopup = FindFirstObjectByType<FireModePopupUI>();
 
         if (playerCamera == null)
         {
@@ -59,23 +77,35 @@ public class WeaponController : MonoBehaviour
 
     void Update()
     {
+        // Play the equip sound once per entry into the draw animation.
+        bool isDrawingNow = IsDrawing();
+        if (isDrawingNow && !wasDrawing)
+            PlayWeaponSound(equipClip, handlingVolume);
+        wasDrawing = isDrawingNow;
+
         Mouse mouse = Mouse.current;
         Keyboard keyboard = Keyboard.current;
 
         if (Cursor.lockState != CursorLockMode.Locked)
             return;
 
+        if (mouse != null && mouse.rightButton.wasPressedThisFrame &&
+            !isReloading && !isDrawingNow)
+        {
+            PlayWeaponSound(aimClip, handlingVolume);
+        }
 
-        // Switch firing mode using B
         if (keyboard != null && keyboard.bKey.wasPressedThisFrame)
         {
             automaticFire = !automaticFire;
 
-            Debug.Log("Fire mode: " +
-                (automaticFire ? "Automatic" : "Semi-Automatic"));
+            if (fireModePopup == null)
+                fireModePopup = FindFirstObjectByType<FireModePopupUI>();
+
+            if (fireModePopup != null)
+                fireModePopup.ShowMode(automaticFire);
         }
 
-        // Shooting
         if (mouse != null)
         {
             bool wantsToFire = automaticFire
@@ -88,7 +118,6 @@ public class WeaponController : MonoBehaviour
             }
         }
 
-        // Reloading
         if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
         {
             StartReload();
@@ -103,28 +132,27 @@ public class WeaponController : MonoBehaviour
         if (IsDrawing())
             return;
 
-        // Prevent firing faster than the weapon allows
         if (Time.time < nextShotTime)
             return;
 
         if (currentAmmo <= 0)
         {
+
+            nextShotTime = Time.time + (60f / roundsPerMinute);
+            PlayWeaponSound(dryFireClip, handlingVolume);
             Debug.Log("Magazine empty! Press R to reload.");
             return;
         }
 
-
-        // Calculate when the next shot is allowed
         nextShotTime = Time.time + (60f / roundsPerMinute);
 
-        // Use one bullet
         currentAmmo--;
         UpdateAmmoCounter();
-
+        PlayRandomGunshot();
 
         if (m4Animator != null)
         {
-            // Restart the firing animation during automatic fire
+
             if (m4Animator.GetCurrentAnimatorStateInfo(0)
                 .IsName("Fire"))
             {
@@ -136,31 +164,20 @@ public class WeaponController : MonoBehaviour
             }
         }
 
-
-        // Notify nearby enemies of the gunshot
         GunshotNoise.Emit(transform.position, 20f);
 
-
         Debug.Log("Ammo: " + currentAmmo + "/" + reserveAmmo);
-
 
         if (playerCamera == null)
             return;
 
-        // Shoot through the center of the active gameplay camera
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
 
-       
-
-
         if (Physics.Raycast(ray, out RaycastHit hit, weaponRange))
         {
             Debug.Log("Shot hit: " + hit.collider.gameObject.name);
-
-
-            // Check if we hit an enemy
 
             EnemyHealth enemy =
                 hit.collider.GetComponentInParent<EnemyHealth>();
@@ -170,15 +187,15 @@ public class WeaponController : MonoBehaviour
                 DamageHitbox hitbox =
                     hit.collider.GetComponent<DamageHitbox>();
 
-
                 if (hitbox != null)
                 {
-                    // Record the bullet impact before damage is applied.
+
                     EnemyRagdoll ragdoll =
                         enemy.GetComponent<EnemyRagdoll>();
 
                     if (ragdoll != null)
                     {
+                        // Record impact before damage potentially activates the enemy ragdoll.
                         ragdoll.RecordBulletImpact(
                             hit.point,
                             ray.direction,
@@ -196,26 +213,22 @@ public class WeaponController : MonoBehaviour
 
             }
 
-
         }
         else
         {
             Debug.Log("Shot missed!");
         }
 
-        // Apply recoil after firing
         if (playerLook != null)
         {
             playerLook.ApplyRecoil(verticalRecoil);
         }
 
-        // Animate the rifle's visual recoil
         if (weaponRecoil != null)
         {
             weaponRecoil.PlayRecoil();
         }
     }
-
 
     void StartReload()
     {
@@ -230,11 +243,9 @@ public class WeaponController : MonoBehaviour
         StartCoroutine(Reload(emptyMagazine));
     }
 
-
     IEnumerator Reload(bool emptyMagazine)
     {
         isReloading = true;
-
 
         if (m4Animator != null)
         {
@@ -243,10 +254,11 @@ public class WeaponController : MonoBehaviour
             );
         }
 
+        PlayWeaponSound(emptyMagazine && emptyReloadClip != null
+            ? emptyReloadClip : reloadClip, handlingVolume);
 
         Debug.Log("Reloading...");
 
-        // Wait for the reload to finish
         yield return new WaitForSeconds(emptyMagazine ? emptyReloadTime : reloadTime);
 
         int ammoNeeded = magazineSize - currentAmmo;
@@ -262,6 +274,25 @@ public class WeaponController : MonoBehaviour
                   currentAmmo + "/" + reserveAmmo);
     }
 
+    private void PlayWeaponSound(AudioClip clip, float volume)
+    {
+        if (weaponAudio != null && clip != null)
+            weaponAudio.PlayOneShot(clip, volume);
+    }
+
+    private void PlayRandomGunshot()
+    {
+        if (weaponAudio == null || arGunshots == null || arGunshots.Length == 0)
+            return;
+
+        int index = Random.Range(0, arGunshots.Length);
+        // Avoid playing the same gunshot sample twice consecutively.
+        if (arGunshots.Length > 1 && index == lastGunshotIndex)
+            index = (index + Random.Range(1, arGunshots.Length)) % arGunshots.Length;
+
+        lastGunshotIndex = index;
+        PlayWeaponSound(arGunshots[index], gunshotVolume);
+    }
 
     private bool IsDrawing()
     {
@@ -280,7 +311,6 @@ public class WeaponController : MonoBehaviour
         return false;
     }
 
-
     private void UpdateAmmoCounter()
     {
         if (ammoCounterText != null)
@@ -289,6 +319,5 @@ public class WeaponController : MonoBehaviour
                 $"{currentAmmo:00} / {reserveAmmo:00}";
         }
     }
-
 
 }

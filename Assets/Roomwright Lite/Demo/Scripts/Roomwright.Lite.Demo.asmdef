@@ -1,0 +1,17 @@
+{
+    "name": "Roomwright.Lite.Demo",
+    "rootNamespace": "Roomwright.Lite.Demo",
+    "references": [
+        "Roomwright.Lite",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

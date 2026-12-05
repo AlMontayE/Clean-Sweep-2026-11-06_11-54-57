@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class WeaponRecoil : MonoBehaviour
@@ -25,7 +24,7 @@ public class WeaponRecoil : MonoBehaviour
 
     void LateUpdate()
     {
-        // Gradually recover from recoil
+
         currentKick = Mathf.MoveTowards(
             currentKick,
             0f,
@@ -38,11 +37,9 @@ public class WeaponRecoil : MonoBehaviour
             rotationRecoverySpeed * Time.deltaTime
         );
 
-        // Move the rifle backward
         transform.localPosition = originalPosition +
             new Vector3(0f, 0f, -currentKick);
 
-        // Tilt the barrel upward
         transform.localRotation = originalRotation *
             Quaternion.Euler(-currentAngle, 0f, 0f);
     }
@@ -60,4 +57,3 @@ public class WeaponRecoil : MonoBehaviour
         );
     }
 }
-

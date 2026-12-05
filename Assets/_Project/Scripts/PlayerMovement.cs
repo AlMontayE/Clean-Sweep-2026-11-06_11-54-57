@@ -1,5 +1,3 @@
-
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -32,7 +30,6 @@ public class PlayerMovement : MonoBehaviour
         if (keyboard == null)
             return;
 
-        // Movement input
         float horizontal = 0f;
         float vertical = 0f;
 
@@ -47,7 +44,6 @@ public class PlayerMovement : MonoBehaviour
 
         direction = Vector3.ClampMagnitude(direction, 1f);
 
-        // Crouching
         bool isCrouching = keyboard.leftCtrlKey.isPressed;
 
         float targetHeight = isCrouching
@@ -64,7 +60,6 @@ public class PlayerMovement : MonoBehaviour
             0f, controller.height / 2f, 0f
         );
 
-        // Lower or raise the camera
         if (playerCamera != null)
         {
             Vector3 cameraPosition = playerCamera.localPosition;
@@ -80,7 +75,6 @@ public class PlayerMovement : MonoBehaviour
             playerCamera.localPosition = cameraPosition;
         }
 
-        // Gravity
         if (controller.isGrounded && verticalVelocity < 0f)
         {
             verticalVelocity = -2f;

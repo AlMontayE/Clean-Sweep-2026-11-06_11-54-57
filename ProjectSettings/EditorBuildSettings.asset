@@ -9,6 +9,21 @@ EditorBuildSettings:
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/MainMenu.unity
+    guid: 3657e5c56d062594ea3133215ed2f94c
+  - enabled: 1
+    path: Assets/_Project/Scenes/Mission01_GasStation.unity
+    guid: fe4642be8d5b6fd4490b8a372ed19f39
+  - enabled: 1
+    path: Assets/_Project/Scenes/Mission02_Office.unity
+    guid: c03d6be028ca47f46a51c188e9e2d98b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Mission03_FinalRaid.unity
+    guid: 958f92ad8af31864ca6fdd651f8084f9
+  - enabled: 1
+    path: Assets/_Project/Scenes/ThanksForPlaying.unity
+    guid: ce61a098662cb5846b9ade38503f5ebb
+  - enabled: 1
     path: Assets/_Project/Scenes/TrainingLevel.unity
     guid: 71f15935e9f962045b967405f59dbec6
   m_configObjects:

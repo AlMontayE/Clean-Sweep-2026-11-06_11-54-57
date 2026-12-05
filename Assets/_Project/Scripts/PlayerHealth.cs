@@ -15,7 +15,6 @@ public class PlayerHealth : MonoBehaviour
     [Header("Damage Screen Effect")]
     [SerializeField] private DamageScreenEffect damageScreenEffect;
 
-
     [Header("Death Ragdoll")]
     [SerializeField] private EnemyRagdoll playerDeathBodyPrefab;
 
@@ -24,8 +23,6 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private GameObject firstPersonWeapon;
 
     [SerializeField] private float deathCameraForwardOffset = 0.18f;
-
-
 
     public bool IsDead { get; private set; }
 
@@ -65,42 +62,35 @@ public class PlayerHealth : MonoBehaviour
 
         Debug.Log("Player died!");
 
-        // Disable player movement
         PlayerMovement movement =
             GetComponent<PlayerMovement>();
 
         if (movement != null)
             movement.enabled = false;
 
-        // Disable camera movement
         PlayerLook look =
             GetComponentInChildren<PlayerLook>();
 
         if (look != null)
             look.enabled = false;
 
-        // Disable shooting
         WeaponController weapon =
             GetComponentInChildren<WeaponController>();
 
         if (weapon != null)
             weapon.enabled = false;
 
-        // Disable leaning
         PlayerLean lean =
             GetComponentInChildren<PlayerLean>();
 
         if (lean != null)
             lean.enabled = false;
 
-        // Disable the original player's physical collider.
         CharacterController controller =
             GetComponent<CharacterController>();
 
         if (controller != null)
             controller.enabled = false;
-
-        // Spawn the full-body ragdoll at the player's position.
 
         if (playerDeathBodyPrefab != null)
         {
@@ -110,7 +100,6 @@ public class PlayerHealth : MonoBehaviour
                 transform.rotation
             );
 
-            // Find the ragdoll's head bone.
             Transform head = null;
 
             foreach (Transform bone in
@@ -123,20 +112,16 @@ public class PlayerHealth : MonoBehaviour
                 }
             }
 
-            // Attach the existing FPS camera to the head.
             if (head != null && fpsGameplayCamera != null)
             {
                 Transform cameraTransform =
                     fpsGameplayCamera.transform;
 
-                // Preserve the current viewing direction.
                 Vector3 originalForward =
                     cameraTransform.forward;
-
-                // Reparent only after the player dies.
+                // Transfer the FPS camera to the ragdoll head without changing its view direction.
                 cameraTransform.SetParent(head, true);
 
-                // Position the camera near the ragdoll's eyes.
                 cameraTransform.position =
                     head.position +
                     originalForward * deathCameraForwardOffset;
@@ -148,13 +133,11 @@ public class PlayerHealth : MonoBehaviour
                 );
             }
 
-            // Hide the original first-person weapon and arms.
             if (firstPersonWeapon != null)
             {
                 firstPersonWeapon.SetActive(false);
             }
 
-            // Activate physical ragdoll movement.
             deathBody.ActivateRagdoll();
         }
         else
@@ -164,17 +147,12 @@ public class PlayerHealth : MonoBehaviour
             );
         }
 
-
-
-
-        // Stop door interactions after death.
         PlayerInteraction interaction =
             GetComponentInChildren<PlayerInteraction>();
 
         if (interaction != null)
             interaction.enabled = false;
 
-        // Let MissionManager handle the death screen.
         MissionManager mission =
             FindFirstObjectByType<MissionManager>();
 
@@ -189,7 +167,6 @@ public class PlayerHealth : MonoBehaviour
         }
 
     }
-
 
     private void UpdateHealthHUD()
     {
@@ -215,4 +192,3 @@ public class PlayerHealth : MonoBehaviour
     }
 
 }
-

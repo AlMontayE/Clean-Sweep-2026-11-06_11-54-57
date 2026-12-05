@@ -9,7 +9,6 @@ public class EnemyTracking : MonoBehaviour
 
     private EnemyVision vision;
 
-
     void Awake()
     {
         vision = GetComponent<EnemyVision>();
@@ -23,17 +22,15 @@ public class EnemyTracking : MonoBehaviour
         }
     }
 
-
     void Update()
     {
-        // Only track the player when visible
+
         if (!vision.HasLineOfSight || vision.Target == null)
             return;
 
         Vector3 direction =
             vision.Target.position - transform.position;
 
-        // Prevent the enemy from tilting up or down
         direction.y = 0f;
 
         if (direction.sqrMagnitude < 0.001f)
@@ -42,7 +39,6 @@ public class EnemyTracking : MonoBehaviour
         Quaternion targetRotation =
             Quaternion.LookRotation(direction);
 
-        // Rotate smoothly toward the player
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,
             targetRotation,
@@ -50,4 +46,3 @@ public class EnemyTracking : MonoBehaviour
         );
     }
 }
-

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,7 +15,6 @@ public class PlayerLook : MonoBehaviour
 
     private float pendingRecovery = 0f;
 
-
     void Update()
     {
         Mouse mouse = Mouse.current;
@@ -25,7 +23,6 @@ public class PlayerLook : MonoBehaviour
         if (mouse == null)
             return;
 
-        // Release the cursor when Escape is pressed
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
             Cursor.lockState = CursorLockMode.None;
@@ -33,7 +30,6 @@ public class PlayerLook : MonoBehaviour
             return;
         }
 
-        // Click the Game window to capture the cursor
         if (Cursor.lockState != CursorLockMode.Locked)
         {
             if (mouse.leftButton.wasPressedThisFrame)
@@ -49,11 +45,8 @@ public class PlayerLook : MonoBehaviour
         float mouseX = mouseDelta.x * mouseSensitivity;
         float mouseY = mouseDelta.y * mouseSensitivity;
 
-        // Rotate camera vertically
-
         verticalRotation -= mouseY;
 
-        // Gradually recover some recoil
         if (pendingRecovery > 0f)
         {
             float recovery = Mathf.Min(
@@ -69,29 +62,25 @@ public class PlayerLook : MonoBehaviour
             verticalRotation, -85f, 85f
         );
 
-
         transform.localRotation = Quaternion.Euler(
             verticalRotation, 0f, 0f
         );
 
-        // Rotate player horizontally
         playerBody.Rotate(Vector3.up * mouseX);
     }
     public void ApplyRecoil(float recoilStrength)
     {
         float previousRotation = verticalRotation;
 
-        // Kick the camera upward
         verticalRotation = Mathf.Clamp(
             verticalRotation - recoilStrength,
             -85f,
             85f
         );
 
-        // Store part of the recoil for gradual recovery
         float actualKick = previousRotation - verticalRotation;
+        // Recover only a configurable fraction of the applied recoil.
         pendingRecovery += actualKick * recoilRecoveryAmount;
     }
 
 }
-

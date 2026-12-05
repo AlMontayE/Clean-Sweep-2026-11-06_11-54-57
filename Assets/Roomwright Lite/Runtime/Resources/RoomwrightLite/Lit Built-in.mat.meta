@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 8b4a4dfaff0a9984fb6fe79ba543c0b2
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 423916
+  packageName: "Roomwright Lite \u2013 Procedural Office Interiors"
+  packageVersion: 1.0
+  assetPath: Assets/Roomwright Lite/Runtime/Resources/RoomwrightLite/Lit Built-in.mat
+  uploadId: 1036102

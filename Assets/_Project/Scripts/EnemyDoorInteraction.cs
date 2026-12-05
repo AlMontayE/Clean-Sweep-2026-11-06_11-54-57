@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -20,7 +19,7 @@ public class EnemyDoorInteraction : MonoBehaviour
 
     public bool HandleDoor()
     {
-        // Wait for the door we're currently opening
+
         if (activeDoor != null)
         {
             if (!activeDoor.IsPassableForAI)
@@ -29,12 +28,10 @@ public class EnemyDoorInteraction : MonoBehaviour
                 return true;
             }
 
-            // Door is now open enough to pass
             activeDoor = null;
             return false;
         }
 
-        // Check whether the enemy has a path
         if (!agent.isOnNavMesh ||
             agent.pathPending ||
             !agent.hasPath)
@@ -42,7 +39,6 @@ public class EnemyDoorInteraction : MonoBehaviour
             return false;
         }
 
-        // Look ahead along the navigation path
         Vector3 direction =
             agent.steeringTarget - transform.position;
 
@@ -57,7 +53,6 @@ public class EnemyDoorInteraction : MonoBehaviour
             transform.position +
             Vector3.up * detectionHeight;
 
-        // Detect nearby doors along the route
         if (Physics.SphereCast(
             origin,
             detectionRadius,
@@ -73,7 +68,6 @@ public class EnemyDoorInteraction : MonoBehaviour
             if (door == null || door.IsPassableForAI)
                 return false;
 
-            // Stop and open the door
             activeDoor = door;
             agent.isStopped = true;
 
@@ -85,4 +79,3 @@ public class EnemyDoorInteraction : MonoBehaviour
         return false;
     }
 }
-

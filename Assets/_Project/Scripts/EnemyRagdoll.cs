@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,12 +7,10 @@ public class EnemyRagdoll : MonoBehaviour
     [SerializeField] private Transform hips;
     [SerializeField] private Animator enemyAnimator;
 
-
     [Header("Death Physics")]
     [SerializeField] private Rigidbody chestBody;
     [SerializeField] private float minDeathImpulse = 3f;
     [SerializeField] private float maxDeathImpulse = 6f;
-
 
     [Header("Bullet Impact Physics")]
     [SerializeField] private float bulletDeathImpulse = 2.5f;
@@ -23,8 +20,6 @@ public class EnemyRagdoll : MonoBehaviour
     private Vector3 bulletHitPoint;
     private Vector3 bulletDirection;
     private Rigidbody bulletHitBody;
-
-
 
     private Rigidbody[] ragdollBodies;
     private Collider[] ragdollColliders;
@@ -47,7 +42,6 @@ public class EnemyRagdoll : MonoBehaviour
             rb.isKinematic = true;
             rb.detectCollisions = true;
 
-
             foreach (Collider col in rb.GetComponents<Collider>())
             {
                 col.enabled = false;
@@ -57,6 +51,7 @@ public class EnemyRagdoll : MonoBehaviour
 
         ragdollColliders = colliders.ToArray();
     }
+     // Record the hit bone so the ragdoll reacts to the actual impact.
      public void RecordBulletImpact(
         Vector3 hitPoint,
         Vector3 shotDirection,
@@ -70,7 +65,6 @@ public class EnemyRagdoll : MonoBehaviour
         bulletHitPoint = hitPoint;
         bulletDirection = shotDirection.normalized;
 
-        // Find the ragdoll bone closest to the hitbox.
         Rigidbody candidate =
             hitCollider.GetComponentInParent<Rigidbody>();
 
@@ -88,7 +82,6 @@ public class EnemyRagdoll : MonoBehaviour
             }
         }
     }
-
 
     public void ActivateRagdoll()
     {
@@ -113,7 +106,7 @@ public class EnemyRagdoll : MonoBehaviour
 
         if (!hasBulletImpact && chestBody != null)
         {
-            // Randomize the direction of the fall.
+
             Vector2 variation = Random.insideUnitCircle.normalized;
 
             Vector3 direction = (
@@ -122,7 +115,6 @@ public class EnemyRagdoll : MonoBehaviour
                 Vector3.up * Random.Range(0.05f, 0.25f)
             ).normalized;
 
-            // Offset the impact position to create rotation.
             Vector3 forcePoint =
                 chestBody.worldCenterOfMass +
                 transform.right * Random.Range(-0.15f, 0.15f) +
@@ -166,7 +158,7 @@ public class EnemyRagdoll : MonoBehaviour
         IgnorePlayerCollisions();
 
     }
-
+    // Prevent ragdolls from blocking player movement after death.
     private void IgnorePlayerCollisions()
     {
         PlayerHealth player =
@@ -181,8 +173,6 @@ public class EnemyRagdoll : MonoBehaviour
         if (playerController == null)
             return;
 
-        // Ignore collisions with every collider
-        // belonging to this dead enemy.
         Collider[] corpseColliders =
             GetComponentsInChildren<Collider>(true);
 

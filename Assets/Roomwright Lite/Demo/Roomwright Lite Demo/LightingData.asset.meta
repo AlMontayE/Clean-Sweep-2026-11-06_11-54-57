@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: eda9a925c72c33b4db42cb9b0f1eba4a
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 112000000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 423916
+  packageName: "Roomwright Lite \u2013 Procedural Office Interiors"
+  packageVersion: 1.0
+  assetPath: Assets/Roomwright Lite/Demo/Roomwright Lite Demo/LightingData.asset
+  uploadId: 1036102

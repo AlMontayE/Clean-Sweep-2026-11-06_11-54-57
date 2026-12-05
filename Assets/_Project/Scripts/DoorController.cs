@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class DoorController : MonoBehaviour
@@ -17,6 +16,12 @@ public class DoorController : MonoBehaviour
     [SerializeField] private float pushSpeed = 45f;
     [SerializeField] private float minimumPushAngle = 5f;
 
+    [Header("Door Audio")]
+    [SerializeField] private AudioSource doorAudio;
+    [SerializeField] private AudioClip fullyOpenSound;
+    [SerializeField] private AudioClip fullyCloseSound;
+    [Range(0f, 1f)][SerializeField] private float doorSoundVolume = 0.8f;
+
     private Quaternion closedRotation;
     private Vector3 closedForward;
 
@@ -27,7 +32,6 @@ public class DoorController : MonoBehaviour
     public bool IsPassableForAI =>
         Mathf.Abs(currentAngle) >= 80f;
 
-
     void Awake()
     {
         closedRotation = transform.localRotation;
@@ -36,6 +40,9 @@ public class DoorController : MonoBehaviour
 
     void Update()
     {
+        // Door audio triggers when movement reaches its endpoint, rather than when interaction begins.
+        float previousAngle = Mathf.Abs(currentAngle);
+
         currentAngle = Mathf.MoveTowards(
             currentAngle,
             targetAngle,
@@ -45,9 +52,30 @@ public class DoorController : MonoBehaviour
         transform.localRotation =
             closedRotation *
             Quaternion.Euler(0f, currentAngle, 0f);
+
+        float angleNow = Mathf.Abs(currentAngle);
+        const float arrivalTolerance = 0.05f;
+
+        if (previousAngle < fullOpenAngle - arrivalTolerance &&
+            angleNow >= fullOpenAngle - arrivalTolerance)
+        {
+            PlayDoorSound(fullyOpenSound);
+        }
+
+        if (previousAngle > arrivalTolerance &&
+            angleNow <= arrivalTolerance &&
+            Mathf.Abs(targetAngle) <= arrivalTolerance)
+        {
+            PlayDoorSound(fullyCloseSound);
+        }
     }
 
-    // Determine which side of the door the actor is on
+    private void PlayDoorSound(AudioClip clip)
+    {
+        if (doorAudio != null && clip != null)
+            doorAudio.PlayOneShot(clip, doorSoundVolume);
+    }
+
     private void ChooseOpeningSide(Vector3 actorPosition)
     {
         Vector3 direction = actorPosition - transform.position;
@@ -86,7 +114,7 @@ public class DoorController : MonoBehaviour
             }
             else
             {
-                // Choose the direction if currently closed
+
                 if (Mathf.Abs(targetAngle) < 0.5f)
                     ChooseOpeningSide(actorPosition);
 
@@ -105,7 +133,6 @@ public class DoorController : MonoBehaviour
         targetAngle = openingSign * fullOpenAngle;
     }
 
-    // We'll use this when enemies open doors
     public void OpenForActor(Vector3 actorPosition)
     {
         if (Mathf.Abs(targetAngle) < 0.5f)
@@ -129,11 +156,9 @@ public class DoorController : MonoBehaviour
         if (!isDoorCollider)
             return;
 
-        // Door must be unlatched
         if (Mathf.Abs(targetAngle) < partialOpenAngle - 0.5f)
             return;
 
-        // Wait for the initial opening
         if (Mathf.Abs(currentAngle) < minimumPushAngle)
             return;
 
@@ -145,7 +170,6 @@ public class DoorController : MonoBehaviour
 
         pushDirection.Normalize();
 
-        // Push away from the side that opened the door
         Vector3 openingDirection = -openingSign * closedForward;
 
         float pushAmount = Vector3.Dot(
@@ -153,7 +177,7 @@ public class DoorController : MonoBehaviour
             openingDirection
         );
 
-        if (pushAmount < 0.35f)
+        if (pushAmount < 0.15f)
             return;
 
         float newAngle = Mathf.Min(
@@ -164,6 +188,32 @@ public class DoorController : MonoBehaviour
 
         targetAngle = openingSign * newAngle;
     }
+    // Only the panel of a fully closed door accepts a breaching charge.
+    public bool CanPlaceBreachCharge(Collider hitCollider)
+    {
+        return hitCollider == panelCollider &&
+               Mathf.Abs(targetAngle) < 0.5f &&
+               Mathf.Abs(currentAngle) < 1f;
+    }
+
+    public string GetInteractionPrompt(Collider hitCollider)
+    {
+        if (hitCollider == handleCollider ||
+            hitCollider == backHandleCollider)
+        {
+            return Mathf.Abs(targetAngle) < 0.5f
+                ? "[F] PEEK"
+                : "[F] CLOSE";
+        }
+
+        if (hitCollider == panelCollider)
+        {
+            return Mathf.Abs(targetAngle) >= fullOpenAngle - 0.5f
+                ? "[F] CLOSE"
+                : "[F] OPEN";
+        }
+
+        return "";
+    }
+
 }
-
-
